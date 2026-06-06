@@ -2,16 +2,17 @@
 
 import { useEffect } from "react";
 import Card from "@/components/ui/Card";
+import styles from "./ResultCard.module.css";
 
 interface Props {
   success: boolean;
   message: string;
-  onFinish?: () => void; // called after animation ends (redirect on success, dismiss on fail)
+  onFinish?: () => void;
 }
 
 function AnimatedTick() {
   return (
-    <svg viewBox="0 0 52 52" className="h-20 w-20">
+    <svg viewBox="0 0 52 52" className={styles.icon}>
       <circle
         cx="26" cy="26" r="24"
         fill="none" stroke="#22c55e" strokeWidth="3"
@@ -29,7 +30,7 @@ function AnimatedTick() {
 
 function AnimatedCross() {
   return (
-    <svg viewBox="0 0 52 52" className="h-20 w-20">
+    <svg viewBox="0 0 52 52" className={styles.icon}>
       <circle
         cx="26" cy="26" r="24"
         fill="none" stroke="#ef4444" strokeWidth="3"
@@ -64,13 +65,13 @@ export default function ResultCard({ success, message, onFinish }: Props) {
         @keyframes rc-draw   { to { stroke-dashoffset: 0; } }
       `}</style>
 
-      <Card className="flex max-w-sm flex-col items-center gap-4 py-10">
+      <Card className={styles.cardInner}>
         {success ? <AnimatedTick /> : <AnimatedCross />}
-        <p className={`text-center text-sm font-medium ${success ? "text-green-600" : "text-red-500"}`}>
+        <p className={success ? styles.messageSuccess : styles.messageError}>
           {message}
         </p>
         {success && (
-          <p className="text-xs text-slate-400">Redirecting to your dashboard…</p>
+          <p className={styles.redirectText}>Redirecting to your dashboard…</p>
         )}
       </Card>
     </>

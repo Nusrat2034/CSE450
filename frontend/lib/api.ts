@@ -328,6 +328,26 @@ export interface ReviewerDashboardResponse {
   papers: ReviewerDashboardPaper[];
 }
 
+export interface PaperSubmissionSummary {
+  paperId: string;
+  paperTitle: string;
+  status: string;
+  reviewerCount: number;
+  averageScore: number;
+}
+
+export interface ConferenceSubmissionsResponse {
+  conferenceId: string;
+  totalPapers: number;
+  papers: PaperSubmissionSummary[];
+}
+
+export function getConferenceSubmissions(conferenceId: string) {
+  return request<ConferenceSubmissionsResponse>(
+    `${PAPERFLOW_V1}/conferences/${encodeURIComponent(conferenceId)}/submissions`
+  );
+}
+
 export function getReviewerDashboard(userId: string) {
   const path = `${PAPERFLOW_V1}/reviews/reviewer-dashboard?reviewerId=${encodeURIComponent(
     userId

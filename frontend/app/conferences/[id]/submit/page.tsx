@@ -8,6 +8,7 @@ import ResultCard from "@/components/ui/ResultCard";
 import { useState } from "react";
 import { submitPaper } from "@/lib/api";
 import { useParams, useRouter } from "next/navigation";
+import styles from "./page.module.css";
 
 export default function SubmitPaperPage() {
   const params = useParams<{ id: string }>();
@@ -44,8 +45,8 @@ export default function SubmitPaperPage() {
   if (submitted) {
     return (
       <AppShell>
-        <h1 className="text-2xl font-semibold tracking-tight">Submit paper</h1>
-        <div className="mt-8 flex justify-center">
+        <h1 className={styles.pageTitle}>Submit paper</h1>
+        <div className={styles.resultWrapper}>
           <ResultCard
             success
             message="Paper submitted successfully!"
@@ -58,10 +59,10 @@ export default function SubmitPaperPage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Submit paper</h1>
+      <h1 className={styles.pageTitle}>Submit paper</h1>
 
       {error ? (
-        <div className="mt-8 flex justify-center">
+        <div className={styles.resultWrapper}>
           <ResultCard
             success={false}
             message={error}
@@ -69,18 +70,18 @@ export default function SubmitPaperPage() {
           />
         </div>
       ) : (
-        <Card className="mt-4 max-w-2xl">
-          <form className="space-y-3" onSubmit={handleSubmit}>
+        <Card className={styles.card}>
+          <form className={styles.form} onSubmit={handleSubmit}>
             <Input
               label="Title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               required
             />
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium text-slate-700">Abstract</span>
+            <label className={styles.labelWrapper}>
+              <span className={styles.labelText}>Abstract</span>
               <textarea
-                className="min-h-[120px] rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className={styles.textarea}
                 value={form.abstract}
                 onChange={(e) => setForm({ ...form, abstract: e.target.value })}
               />

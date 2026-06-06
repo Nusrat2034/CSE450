@@ -1,15 +1,16 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:paperflow;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driverClassName: org.h2.Driver
-    username: sa
-    password:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/paperflow}
+    username: ${DB_USER:paperflow}
+    password: ${DB_PASSWORD:paperflow}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
     properties:
       hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
         timezone:
           default_storage: NORMALIZE
@@ -19,4 +20,3 @@ server:
 
 paperflow:
   fastapi-base-url: ${FASTAPI_BASE_URL:http://localhost:8001}
-

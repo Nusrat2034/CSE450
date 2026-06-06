@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import { useState } from "react";
 import { createConference } from "@/lib/api";
 import { useRouter } from "next/navigation";
+import styles from "./page.module.css";
 
 export default function NewConferencePage() {
   const router = useRouter();
@@ -28,7 +29,6 @@ export default function NewConferencePage() {
     setMessage(null);
     try {
       const chairId = localStorage.getItem("userId") ?? "";
-      // console.log("here goes the chair id "+id)
       const res = await createConference({
         chairId,
         title: form.title,
@@ -50,11 +50,9 @@ export default function NewConferencePage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Create conference
-      </h1>
-      <Card className="mt-4 max-w-xl">
-        <form className="space-y-3" onSubmit={handleSubmit}>
+      <h1 className={styles.pageTitle}>Create conference</h1>
+      <Card className={styles.card}>
+        <form className={styles.form} onSubmit={handleSubmit}>
           <Input
             label="Title"
             value={form.title}
@@ -69,9 +67,7 @@ export default function NewConferencePage() {
           <Input
             label="Research area"
             value={form.researchArea}
-            onChange={(e) =>
-              setForm({ ...form, researchArea: e.target.value })
-            }
+            onChange={(e) => setForm({ ...form, researchArea: e.target.value })}
           />
           <Input
             label="Start date & time"
@@ -91,9 +87,7 @@ export default function NewConferencePage() {
             label="Paper submission deadline"
             type="datetime-local"
             value={form.submissionDeadline}
-            onChange={(e) =>
-              setForm({ ...form, submissionDeadline: e.target.value })
-            }
+            onChange={(e) => setForm({ ...form, submissionDeadline: e.target.value })}
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
           />
           <Input
@@ -102,7 +96,7 @@ export default function NewConferencePage() {
             onChange={(e) => setForm({ ...form, venue: e.target.value })}
           />
           {message && (
-            <p className="text-xs text-slate-600">{message}</p>
+            <p className={styles.message}>{message}</p>
           )}
           <Button type="submit" disabled={loading}>
             {loading ? "Creating..." : "Create"}

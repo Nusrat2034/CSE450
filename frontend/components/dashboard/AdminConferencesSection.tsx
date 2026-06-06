@@ -7,6 +7,8 @@ import Button from "@/components/ui/Button";
 import { inviteReviewers, type ConferenceSummary } from "@/lib/api";
 import AssignReviewersModal from "@/components/dashboard/AssignReviewersModal";
 import ShowAssignmentsModal from "@/components/dashboard/ShowAssignmentsModal";
+import ViewSubmissionsModal from "@/components/dashboard/ViewSubmissionsModal";
+import styles from "./AdminConferencesSection.module.css";
 
 type Props = {
   confs: ConferenceSummary[];
@@ -33,6 +35,9 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
     string | null
   >(null);
   const [showAssignmentsConferenceId, setShowAssignmentsConferenceId] = useState<
+    string | null
+  >(null);
+  const [viewSubmissionsConferenceId, setViewSubmissionsConferenceId] = useState<
     string | null
   >(null);
 
@@ -108,54 +113,54 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
   return (
     <>
       <section>
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Conferences You Administer</h2>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Conferences You Administer</h2>
           <Link href="/conferences/new">
             <Button>New Conference</Button>
           </Link>
         </div>
         {loading ? (
-          <p className="mt-3 text-sm text-slate-500">Loading…</p>
+          <p className={styles.emptyText}>Loading…</p>
         ) : confs.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">No conferences yet.</p>
+          <p className={styles.emptyText}>No conferences yet.</p>
         ) : (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className={styles.grid}>
             {confs.map((conf, index) => (
               <Card
                 key={conf.id}
-                className={`cursor-pointer transition-all duration-200 ${
+                className={`${styles.card} ${
                   expandedConferenceId === conf.id
-                    ? "scale-[1.02] border-slate-300 shadow-md"
-                    : "hover:border-slate-300 hover:shadow"
+                    ? styles.cardExpanded
+                    : styles.cardDefault
                 }`}
               >
                 <button
-                  className="block w-full text-left"
+                  className={styles.cardButton}
                   onClick={() =>
                     setExpandedConferenceId((prev) => (prev === conf.id ? null : conf.id))
                   }
                 >
-                  <div className="mt-1 font-semibold">{conf.title}</div>
-                  <div className="text-xs uppercase tracking-wide text-slate-400">
+                  <div className={styles.confTitle}>{conf.title}</div>
+                  <div className={styles.researchArea}>
                     {conf.researchArea}
                   </div>
                 </button>
                 {expandedConferenceId === conf.id && (
-                  <div className="mt-4 space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-3">
-                    <div className="text-sm text-slate-700">
+                  <div className={styles.expandedPanel}>
+                    <div className={styles.infoText}>
                       Total Submissions:{" "}
-                      <span className="font-medium">{42 + index * 3}</span>
+                      <span className={styles.fontMedium}>{42 + index * 3}</span>
                     </div>
-                    <div className="text-sm text-slate-700">
+                    <div className={styles.infoText}>
                       Deadline:{" "}
-                      <span className="font-medium">
+                      <span className={styles.fontMedium}>
                         {new Date(
                           Date.now() + (index + 7) * 24 * 60 * 60 * 1000
                         ).toLocaleDateString()}
                       </span>
                     </div>
                     <Button
-                      className="mt-1 w-full"
+                      className={styles.fullWidthBtn}
                       onClick={(event) => {
                         event.stopPropagation();
                         openInviteModal(conf.id);
@@ -163,9 +168,9 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
                     >
                       Send Invitation to Reviewers
                     </Button>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className={styles.twoColGrid}>
                       <Button
-                        className="w-full"
+                        className={styles.fullWidth}
                         variant="secondary"
                         onClick={(event) => {
                           event.stopPropagation();
@@ -175,7 +180,7 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
                         Assign Reviewers
                       </Button>
                       <Button
-                        className="w-full"
+                        className={styles.fullWidth}
                         variant="secondary"
                         onClick={(event) => {
                           event.stopPropagation();
@@ -187,12 +192,12 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
                     </div>
                   </div>
                 )}
-                <div className="mt-4 flex justify-end">
+                <div className={styles.cardFooter}>
                   <Button
                     variant="secondary"
                     onClick={(event) => {
                       event.stopPropagation();
-                      // call listConferenceAllPapers as list or something
+                      setViewSubmissionsConferenceId(conf.id);
                     }}
                   >
                     View Submissions
@@ -206,39 +211,39 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
 
       {inviteModalConferenceId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 px-4"
+          className={styles.overlay}
           onClick={closeInviteModal}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-lg"
+            className={styles.modal}
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold">Send Invitation</h3>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>Send Invitation</h3>
               <Button variant="ghost" onClick={closeInviteModal}>
                 Close
               </Button>
             </div>
 
             {inviteMode === "select" && (
-              <div className="mt-4 space-y-3">
-                <p className="text-sm text-slate-600">
+              <div className={styles.modalBody}>
+                <p className={styles.hint}>
                   Choose how you want to invite reviewers.
                 </p>
-                <div className="flex gap-2">
+                <div className={styles.modeButtons}>
                   <Button
-                    className="flex-1"
+                    className={styles.flex1}
                     variant="secondary"
-                        disabled={inviteLoading}
+                    disabled={inviteLoading}
                     onClick={() => setInviteMode("manual")}
                   >
                     Invite Manually
                   </Button>
-                      <Button
-                        className="flex-1"
-                        disabled={inviteLoading}
-                        onClick={() => setInviteMode("auto")}
-                      >
+                  <Button
+                    className={styles.flex1}
+                    disabled={inviteLoading}
+                    onClick={() => setInviteMode("auto")}
+                  >
                     Invite Automatically
                   </Button>
                 </div>
@@ -246,31 +251,31 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
             )}
 
             {inviteMode === "manual" && (
-              <div className="mt-4 space-y-3">
-                <label className="block text-sm text-slate-700">Reviewer Email</label>
+              <div className={styles.modalBody}>
+                <label className={styles.label}>Reviewer Email</label>
                 <input
                   type="email"
                   value={manualEmail}
                   onChange={(event) => setManualEmail(event.target.value)}
                   placeholder="reviewer@example.com"
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                  className={styles.emailInput}
                 />
-                <div className="flex items-center gap-2">
+                <div className={styles.sendRow}>
                   <Button onClick={handleManualInviteSend} disabled={inviteLoading}>
                     {inviteLoading ? "Sending..." : "Send Invite"}
                   </Button>
                   {manualInviteSent && (
-                    <span className="text-base font-semibold text-emerald-600">✓</span>
+                    <span className={styles.successMark}>✓</span>
                   )}
                 </div>
               </div>
             )}
 
             {inviteMode === "auto" && (
-              <div className="mt-4 space-y-3">
+              <div className={styles.modalBody}>
                 {!autoInviteSuccess ? (
                   <>
-                    <label className="block text-sm text-slate-700">
+                    <label className={styles.label}>
                       Upload reviewer CSV
                     </label>
                     <input
@@ -278,17 +283,17 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
                       accept=".csv"
                       disabled={inviteLoading}
                       onChange={handleAutoInviteUpload}
-                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-700"
+                      className={styles.fileInput}
                     />
                   </>
                 ) : (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-5 text-center">
-                    <div className="text-3xl text-emerald-600">✓</div>
-                    <div className="mt-2 text-base font-medium text-emerald-700">
+                  <div className={styles.successBox}>
+                    <div className={styles.bigCheckmark}>✓</div>
+                    <div className={styles.successMsg}>
                       All invitations sent
                     </div>
                     {autoInviteFileName && (
-                      <div className="mt-1 text-xs text-emerald-700/80">
+                      <div className={styles.successHint}>
                         {autoInviteFileName} uploaded successfully
                       </div>
                     )}
@@ -297,7 +302,7 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
               </div>
             )}
             {inviteError && (
-              <p className="mt-3 text-sm text-rose-600">{inviteError}</p>
+              <p className={styles.errorText}>{inviteError}</p>
             )}
           </div>
         </div>
@@ -314,6 +319,13 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
         <ShowAssignmentsModal
           conferenceId={showAssignmentsConferenceId}
           onClose={() => setShowAssignmentsConferenceId(null)}
+        />
+      )}
+
+      {viewSubmissionsConferenceId && (
+        <ViewSubmissionsModal
+          conferenceId={viewSubmissionsConferenceId}
+          onClose={() => setViewSubmissionsConferenceId(null)}
         />
       )}
     </>

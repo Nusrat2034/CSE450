@@ -6,11 +6,13 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useState } from "react";
 import { submitReview } from "@/lib/api";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import styles from "./page.module.css";
 
 export default function ReviewSubmissionPage() {
   const params = useParams<{ assignmentId: string }>();
   const assignmentId = params.assignmentId;
+  const router = useRouter();
 
   const [form, setForm] = useState({
     score: 8,
@@ -18,52 +20,67 @@ export default function ReviewSubmissionPage() {
     recommendation: "ACCEPT" as "ACCEPT" | "REJECT" | "REVISE",
     comments: ""
   });
-  const [message, setMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setLoading(true);
+    setError(null);
     try {
-      const res = await submitReview({
+      await submitReview({
         assignmentId,
         score: form.score,
         confidence: form.confidence,
         recommendation: form.recommendation,
         comments: form.comments
       });
-      setMessage(`Review submitted: ${res.reviewId}`);
+      setSubmitted(true);
+      setTimeout(() => router.push("/reviewer"), 1200);
     } catch (err: any) {
-      setMessage(err.message ?? "Failed to submit review");
+      setError(err.message ?? "Failed to submit review");
+    } finally {
+      setLoading(false);
     }
+  }
+
+  if (submitted) {
+    return (
+      <AppShell>
+        <div className={styles.successWrapper}>
+          <div className={styles.checkCircle}>
+            <span className={styles.checkIcon}>✓</span>
+          </div>
+          <p className={styles.successMsg}>Review submitted</p>
+          <p className={styles.redirectText}>Redirecting to dashboard…</p>
+        </div>
+      </AppShell>
+    );
   }
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Submit review
-      </h1>
-      <Card className="mt-4 max-w-2xl space-y-3">
-        <form className="space-y-3" onSubmit={handleSubmit}>
+      <h1 className={styles.pageTitle}>Submit review</h1>
+      <Card className={styles.card}>
+        <form className={styles.form} onSubmit={handleSubmit}>
           <Input
             label="Score (1–10)"
             type="number"
             min={1}
             max={10}
             value={form.score}
-            onChange={(e) =>
-              setForm({ ...form, score: Number(e.target.value) })
-            }
+            onChange={(e) => setForm({ ...form, score: Number(e.target.value) })}
           />
           <Input
             label="Confidence"
             value={form.confidence}
-            onChange={(e) =>
-              setForm({ ...form, confidence: e.target.value })
-            }
+            onChange={(e) => setForm({ ...form, confidence: e.target.value })}
           />
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium text-slate-700">Recommendation</span>
+          <label className={styles.labelWrapper}>
+            <span className={styles.labelText}>Recommendation</span>
             <select
-              className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className={styles.select}
               value={form.recommendation}
               onChange={(e) =>
                 setForm({
@@ -77,25 +94,22 @@ export default function ReviewSubmissionPage() {
               <option value="REVISE">Revise</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium text-slate-700">Comments</span>
+          <label className={styles.labelWrapper}>
+            <span className={styles.labelText}>Comments</span>
             <textarea
-              className="min-h-[120px] rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className={styles.textarea}
               value={form.comments}
-              onChange={(e) =>
-                setForm({ ...form, comments: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, comments: e.target.value })}
             />
           </label>
-          {message && (
-            <p className="text-xs text-slate-600">
-              {message}
-            </p>
+          {error && (
+            <p className={styles.errorText}>{error}</p>
           )}
-          <Button type="submit">Submit review</Button>
+          <Button type="submit" disabled={loading}>
+            {loading ? "Submitting…" : "Submit review"}
+          </Button>
         </form>
       </Card>
     </AppShell>
   );
 }
-

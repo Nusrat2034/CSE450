@@ -267,6 +267,36 @@ public class AssignmentService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public com.paperflow.cms.web.dto.PaperDtos.ConferenceSubmissionsResponse conferenceSubmissionStats(
+        String conferenceId
+    ) {
+        ensureConferenceExists(conferenceId);
+        List<Paper> papers = paperRepository.findByConference_Id(conferenceId);
+
+        List<com.paperflow.cms.web.dto.PaperDtos.PaperSubmissionSummary> result = papers.stream()
+            .map(paper -> {
+                List<com.paperflow.cms.domain.Review> reviews =
+                    reviewRepository.findByAssignment_Paper_Id(paper.getId());
+                double avg = reviews.isEmpty() ? 0.0
+                    : reviews.stream().mapToInt(com.paperflow.cms.domain.Review::getScore).average().orElse(0.0);
+                return new com.paperflow.cms.web.dto.PaperDtos.PaperSubmissionSummary(
+                    paper.getId(),
+                    paper.getTitle(),
+                    paper.getStatus().name(),
+                    reviews.size(),
+                    Math.round(avg * 10.0) / 10.0
+                );
+            })
+            .toList();
+
+        return new com.paperflow.cms.web.dto.PaperDtos.ConferenceSubmissionsResponse(
+            conferenceId,
+            papers.size(),
+            result
+        );
+    }
+
     private Conference ensureConferenceExists(String conferenceId) {
         return conferenceRepository.findById(conferenceId)
             .orElseThrow(() -> new IllegalArgumentException("Conference not found"));

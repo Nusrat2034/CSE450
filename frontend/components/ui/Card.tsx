@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import clsx from "clsx";
+import styles from "./Card.module.css";
 
 export default function Card({
   children,
@@ -9,14 +9,8 @@ export default function Card({
   className?: string;
 }) {
   return (
-    <div
-      className={clsx(
-        "rounded-xl border border-slate-200 bg-white/90 p-4 shadow-sm",
-        className
-      )}
-    >
+    <div className={[styles.base, className].filter(Boolean).join(" ")}>
       {children}
     </div>
   );
 }
-

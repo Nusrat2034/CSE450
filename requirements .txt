@@ -1,4 +1,35 @@
 requirements 
-1. while writing the password there should be option if the user wants to see the password , if yes , the password will be shown , else it will be shown in the standarad way as dots 
-2.in the login windown , while the card for login/ sign in is there , there should be no log out option at the corner of the page 
-3.a new user cannot sign in bruh , it just shows a error on the screen of the user 
+1.this website is not much , it has to be have some basic functionality . it has to be optimized for seo 
+2.it is a basic website 
+3. there will be two sections , 1. main sections , 2 . admin section 
+4. for the main section there will be products under different categories , lets say category a and category b and so on 
+5.we will show category a as a banner , under which there will be selling products of category q , the products can be slided from left to right 
+6.each product will have a picture and short description in the main category . 
+7. when the user clicks the product , the will be show n a page of the product , where the left side will have pictures for the product  (there can be multiple pictures , and the pictures will be sliding one after another , each picture will be shown for 10 seconds) . at the right side , there will be short description {the description will have 3 parts , name , catchy description for marketing , main description about the specifics } , under this spanning a whole section will be reviews 
+8. for any page  if the user clicks menu (there will some sort of footer where there will be titles like menu , cart , profile), he will be shown a side bar where , category a , category b will be listed and if they click they can go to page specifically for the category 
+9.if the user clicks the banner of any category , they can scroll product of that category only  
+8 .in the main page there will a button named add to cart  , if the user clicks the add to cart that item will be added to the cart there will be a minus button at the left and a plus button at the right , when we are on the main product page , after the main description there will be a add to cart option . above the add to cart button there will be a small box there they can input the quantity and at the side of that box the price will be shown 
+10.for the product card beside the name the price will be shown , 
+11. the main product page will also show the price but in the same line with the box of quatity, and the quantity 1 will be selected as deafult 
+12. whenever the user adds something on the cart , the cart at the footer will a show a tiny icon with the number of items added not quantity of the items 
+13.all these should be done keeping in mind that the business might need to scale , first we will be making it for 100 users request / per second 
+14.when a user gets into his profiles , he can see his name , address ,and order history , order history will be shown as bar ,titled the date , upon clicking the bar , the bar will expand and will show the  product name ,quantity and price , under which will be shown the total price 
+and at the left , it will show delivery destination  
+
+
+================next parts 
+1.whenever a person gets into the main website   the person will be shown an animation of words , spelling takneen for  2.5 seconds and then he will se the main page 
+2. there will be two more options now , an admin and a super admin , admin will be owner of the business , he after logging into the website , he will see , welcome "name" , then he will see the best products according to sale (per month , per week , per 3 month or 6 month , per year ) with total sale and growth for last time span of same period 
+3.then he will have options like create category , short catchy description of the category (i forgot to add , but at the bar for the category there will be that short catchy description okay) and the main description as he sees each paragraph of him will be shown as bullet points in the main page 
+4. the admin will  also add images for the product and will set the prices which will be saved . 
+5. the super admin will be set up manually in the code , and the super admins main job is to look up statistics on the servers , and requests , and hosting , {i dont have that much idea so make a dash board using some things like grafana or whatsoever to make me understand the usages and requests per minute , hour etc , }
+===========================next phase 
+1.the super admin can also log as admin 
+2.when the user orders from cart , they will be shown some payment api , after payment is successful they will be shown a a bird flying in animation and with the message thank you   for shopping at takneen 
+
+3. there will be an preorder option for each component not available , the admin can set the satus (available /  unavailabe ) , if unavailable pre order or not 
+3.5 . the admin can see pending order option , he can click and get into the pending orders and can see the items , after packing things up he can use a deliver order button that requires which courier he used to deliver and all the tracking details , then after all of these fields are filled , he will be shown deliver orders , if he clicks that rown from pending deliveries will be ommitted and will be added to delivered orders  
+4. the admin will also have options to see the preorders just like the orders . he can also do the same things will preorder , for preorder he may set the probable availibity date in palin text , that will   be show at the product cart 
+5. there will be a section named delivered orders , under that section the admin can search byt date , by name of the custormer and items 
+6.for the payment section the admin can add payment method , bkash number or account number , and can change them 
+7. the super admin will have the capability to shut down the whole system 

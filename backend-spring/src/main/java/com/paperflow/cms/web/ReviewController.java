@@ -3,6 +3,7 @@ package com.paperflow.cms.web;
 import com.paperflow.cms.domain.Assignment;
 import com.paperflow.cms.domain.Review;
 import com.paperflow.cms.service.AssignmentService;
+import com.paperflow.cms.web.dto.PaperDtos;
 import com.paperflow.cms.web.dto.ReviewDtos;
 import com.paperflow.cms.web.dto.ReviewerAssignmentDtos;
 import org.springframework.http.HttpStatus;
@@ -63,6 +64,17 @@ public class ReviewController {
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+    }
+
+    @GetMapping("/conferences/{id}/submissions")
+    public ResponseEntity<PaperDtos.ConferenceSubmissionsResponse> conferenceSubmissions(
+        @PathVariable("id") String conferenceId
+    ) {
+        try {
+            return ResponseEntity.ok(assignmentService.conferenceSubmissionStats(conferenceId));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 

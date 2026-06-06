@@ -29,5 +29,19 @@ public class PaperDtos {
         java.util.List<PaperSummary> data,
         long total
     ) {}
+
+    public record PaperSubmissionSummary(
+        String paperId,
+        String paperTitle,
+        String status,
+        int reviewerCount,
+        double averageScore
+    ) {}
+
+    public record ConferenceSubmissionsResponse(
+        String conferenceId,
+        int totalPapers,
+        java.util.List<PaperSubmissionSummary> papers
+    ) {}
 }
 

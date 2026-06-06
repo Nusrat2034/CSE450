@@ -7,6 +7,7 @@ import {
   getReviewerDashboard,
   type ReviewerDashboardPaper,
 } from "@/lib/api";
+import styles from "./ReviewerDashboard.module.css";
 
 type Props = {
   userId: string;
@@ -34,35 +35,33 @@ export default function ReviewerDashboard({ userId }: Props) {
 
   return (
     <section>
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Conferences You Review</h2>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>Conferences You Review</h2>
         <Link href="/reviewer">
           <Button variant="secondary">All Assignments</Button>
         </Link>
       </div>
 
       {loading ? (
-        <p className="mt-3 text-sm text-slate-500">Loading…</p>
+        <p className={styles.statusText}>Loading…</p>
       ) : error ? (
-        <p className="mt-3 text-sm text-slate-500">{error}</p>
+        <p className={styles.statusText}>{error}</p>
       ) : papers.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-500">No review assignments yet.</p>
+        <p className={styles.statusText}>No review assignments yet.</p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead className={styles.thead}>
               <tr>
-                <th className="px-3 py-2 font-medium">Conference</th>
-                <th className="px-3 py-2 font-medium">Paper Title</th>
-                <th className="px-3 py-2 font-medium">Paper ID</th>
+                <th className={styles.th}>Conference</th>
+                <th className={styles.th}>Paper Title</th>
               </tr>
             </thead>
             <tbody>
               {papers.map((paper) => (
-                <tr key={`${paper.conferenceId}-${paper.paperId}`} className="border-t border-slate-100">
-                  <td className="px-3 py-3">{paper.conferenceTitle}</td>
-                  <td className="px-3 py-3">{paper.paperTitle}</td>
-                  <td className="px-3 py-3 text-xs text-slate-500">{paper.paperId}</td>
+                <tr key={`${paper.conferenceId}-${paper.paperId}`} className={styles.tableRow}>
+                  <td className={styles.td}>{paper.conferenceTitle}</td>
+                  <td className={styles.td}>{paper.paperTitle}</td>
                 </tr>
               ))}
             </tbody>

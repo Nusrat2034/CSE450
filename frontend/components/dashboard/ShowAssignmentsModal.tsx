@@ -6,6 +6,7 @@ import {
   getAssignments,
   type ConferenceAssignmentsResponse,
 } from "@/lib/api";
+import styles from "./ShowAssignmentsModal.module.css";
 
 type Props = {
   conferenceId: string;
@@ -36,37 +37,37 @@ export default function ShowAssignmentsModal({ conferenceId, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 px-4"
+      className={styles.overlay}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl rounded-xl border border-slate-200 bg-white p-5 shadow-lg"
+        className={styles.modal}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold">Reviewer Assignments</h3>
+        <div className={styles.modalHeader}>
+          <h3 className={styles.modalTitle}>Reviewer Assignments</h3>
           <Button variant="ghost" onClick={onClose}>
             Close
           </Button>
         </div>
 
         {loading ? (
-          <p className="mt-4 text-sm text-slate-500">Loading assignments...</p>
+          <p className={styles.statusText}>Loading assignments...</p>
         ) : error ? (
-          <p className="mt-4 text-sm text-rose-600">{error}</p>
+          <p className={styles.errorText}>{error}</p>
         ) : (
-          <div className="mt-4 space-y-4">
+          <div className={styles.paperList}>
             {(assignmentState?.assignments ?? []).map((paper) => (
               <div
                 key={paper.paperId}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-4"
+                className={styles.paperCard}
               >
-                <div className="text-sm font-semibold text-slate-800">
+                <div className={styles.paperTitle}>
                   {paper.paperTitle}
                 </div>
 
                 {paper.reviewers.length > 0 ? (
-                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
+                  <ol className={styles.reviewerList}>
                     {paper.reviewers.map((reviewer, index) => (
                       <li key={`${paper.paperId}-${reviewer.reviewerId}-${index}`}>
                         {reviewer.reviewerEmail}
@@ -74,12 +75,12 @@ export default function ShowAssignmentsModal({ conferenceId, onClose }: Props) {
                     ))}
                   </ol>
                 ) : (
-                  <p className="mt-2 text-sm text-slate-500">No reviewers assigned yet.</p>
+                  <p className={styles.noReviewers}>No reviewers assigned yet.</p>
                 )}
 
-                <div className="mt-3 text-sm text-slate-700">
+                <div className={styles.totalCount}>
                   Total persons assigned:{" "}
-                  <span className="font-medium">{paper.reviewers.length}</span>
+                  <span className={styles.fontMedium}>{paper.reviewers.length}</span>
                 </div>
               </div>
             ))}

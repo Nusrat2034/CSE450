@@ -9,6 +9,7 @@ import {
   type ConferenceAssignmentsResponse,
   type PaperAssignmentSummary,
 } from "@/lib/api";
+import styles from "./AssignReviewersModal.module.css";
 
 type Props = {
   conferenceId: string;
@@ -93,65 +94,65 @@ export default function AssignReviewersModal({ conferenceId, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 px-4"
+      className={styles.overlay}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl rounded-xl border border-slate-200 bg-white p-5 shadow-lg"
+        className={styles.modal}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold">Assign Reviewers</h3>
+        <div className={styles.modalHeader}>
+          <h3 className={styles.modalTitle}>Assign Reviewers</h3>
           <Button variant="ghost" onClick={onClose}>
             Close
           </Button>
         </div>
 
-        <div className="mt-3 text-sm text-slate-700">
+        <div className={styles.invitationsText}>
           Total Invitations Accepted:{" "}
-          <span className="font-medium">{totalInvitationsAccepted}</span>
+          <span className={styles.fontMedium}>{totalInvitationsAccepted}</span>
         </div>
-        {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
+        {error && <p className={styles.errorText}>{error}</p>}
 
         {assignMode === "select" && (
-          <div className="mt-4 flex gap-2">
+          <div className={styles.modeButtons}>
             <Button
-              className="flex-1"
+              className={styles.flex1}
               variant="secondary"
               onClick={() => setAssignMode("manual")}
             >
               Assign Manually
             </Button>
-            <Button className="flex-1" onClick={() => setAssignMode("auto")}>
+            <Button className={styles.flex1} onClick={() => setAssignMode("auto")}>
               Assign Automatically
             </Button>
           </div>
         )}
 
         {assignMode === "manual" && (
-          <div className="mt-4">
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <table className="min-w-full text-left text-sm">
-                <thead className="bg-slate-50 text-slate-600">
+          <div className={styles.manualSection}>
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead className={styles.thead}>
                   <tr>
-                    <th className="px-3 py-2 font-medium">Paper Title</th>
-                    <th className="px-3 py-2 font-medium">Reviewer Email</th>
-                    <th className="px-3 py-2 font-medium">Action</th>
-                    <th className="px-3 py-2 font-medium">Assignments</th>
+                    <th className={styles.th}>Paper Title</th>
+                    <th className={styles.th}>Reviewer Email</th>
+                    <th className={styles.th}>Action</th>
+                    <th className={styles.th}>Assignments</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td className="px-3 py-4 text-slate-500" colSpan={4}>
+                      <td className={styles.loadingCell} colSpan={4}>
                         Loading assignments...
                       </td>
                     </tr>
                   ) : hasManualData ? (
                     papers.map((paper) => (
-                      <tr key={paper.paperId} className="border-t border-slate-100">
-                        <td className="px-3 py-3 text-slate-700">{paper.paperTitle}</td>
-                        <td className="px-3 py-3">
+                      <tr key={paper.paperId} className={styles.tableRow}>
+                        <td className={styles.td}>{paper.paperTitle}</td>
+                        <td className={styles.td}>
                           <input
                             type="email"
                             value={paperEmails[paper.paperId] ?? ""}
@@ -162,30 +163,30 @@ export default function AssignReviewersModal({ conferenceId, onClose }: Props) {
                               }))
                             }
                             placeholder="reviewer@example.com"
-                            className="w-full min-w-48 rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                            className={styles.emailInput}
                           />
                         </td>
-                        <td className="px-3 py-3">
-                          <div className="flex items-center gap-2">
+                        <td className={styles.td}>
+                          <div className={styles.actionCell}>
                             <Button onClick={() => handleAssignManually(paper.paperId)}>
                               Assign
                             </Button>
                             {rowSuccess[paper.paperId] && (
-                              <span className="text-base font-semibold text-emerald-600">
+                              <span className={styles.successMark}>
                                 ✓
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="px-3 py-3 text-slate-700">
+                        <td className={styles.td}>
                           Total Assigned:{" "}
-                          <span className="font-medium">{paper.reviewers.length}</span>
+                          <span className={styles.fontMedium}>{paper.reviewers.length}</span>
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td className="px-3 py-4 text-slate-500" colSpan={4}>
+                      <td className={styles.loadingCell} colSpan={4}>
                         No papers available.
                       </td>
                     </tr>
@@ -197,15 +198,15 @@ export default function AssignReviewersModal({ conferenceId, onClose }: Props) {
         )}
 
         {assignMode === "auto" && (
-          <div className="mt-4 space-y-3">
+          <div className={styles.autoSection}>
             {!autoAssigned ? (
               <Button onClick={handleAutoAssign} disabled={assignLoading}>
                 {assignLoading ? "Assigning..." : "Run CSP Assignment"}
               </Button>
             ) : (
-              <div className="inline-flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
-                <span className="text-3xl text-emerald-600">✓</span>
-                <span className="text-base font-medium text-emerald-700">
+              <div className={styles.assignedBanner}>
+                <span className={styles.bigCheckmark}>✓</span>
+                <span className={styles.assignedText}>
                   Assigned
                 </span>
               </div>

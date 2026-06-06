@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import type { ReactNode } from "react";
+import styles from "./layout.module.css";
 
 export const metadata = {
   title: "Paperflow CMS",
@@ -9,7 +10,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-slate-100 text-slate-900">
+      <body className={styles.body}>
         {children}
       </body>
     </html>

@@ -1,0 +1,102 @@
+.successWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 6rem;
+}
+
+.checkCircle {
+  display: flex;
+  height: 5rem;
+  width: 5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: #d1fae5;
+}
+
+.checkIcon {
+  font-size: 2.25rem;
+  color: #059669;
+}
+
+.successMsg {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.redirectText {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.pageTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.card {
+  margin-top: 1rem;
+  max-width: 42rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.labelWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.labelText {
+  font-weight: 500;
+  color: #334155;
+}
+
+.select {
+  border-radius: 0.375rem;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.select:focus {
+  border-color: #64748b;
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #94a3b8;
+}
+
+.textarea {
+  min-height: 120px;
+  border-radius: 0.375rem;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  resize: vertical;
+}
+
+.textarea:focus {
+  border-color: #64748b;
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #94a3b8;
+}
+
+.errorText {
+  font-size: 0.75rem;
+  color: #e11d48;
+}

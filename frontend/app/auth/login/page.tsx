@@ -7,6 +7,7 @@ import Card from "@/components/ui/Card";
 import { useState } from "react";
 import { loginUser } from "@/lib/api";
 import { useRouter } from "next/navigation";
+import styles from "./page.module.css";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -35,13 +36,13 @@ export default function LoginPage() {
 
   return (
     <AppShell>
-      <div className="flex h-full items-center justify-center">
-        <Card className="w-full max-w-md">
-          <h1 className="text-xl font-semibold tracking-tight">Login</h1>
-          <p className="mt-1 text-sm text-slate-500">
+      <div className={styles.centered}>
+        <Card className={styles.cardWidth}>
+          <h1 className={styles.title}>Login</h1>
+          <p className={styles.subtitle}>
             Mock authentication for the prototype.
           </p>
-          <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
+          <form className={styles.form} onSubmit={handleSubmit}>
             <Input
               label="Email"
               type="email"
@@ -57,11 +58,11 @@ export default function LoginPage() {
               required
             />
             {error && (
-              <p className="text-xs text-red-600">
+              <p className={styles.errorText}>
                 {"Sorry , an error occured . Please try with correct credentials"}
               </p>
             )}
-            <Button type="submit" className="w-full" disabled={loading} >
+            <Button type="submit" className={styles.fullWidth} disabled={loading}>
               {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
@@ -70,4 +71,3 @@ export default function LoginPage() {
     </AppShell>
   );
 }
-

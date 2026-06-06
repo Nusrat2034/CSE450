@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import clsx from "clsx";
+import styles from "./Sidebar.module.css";
 
 const links = [
   { href: "/", label: "Dashboard" },
@@ -15,21 +15,18 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-64 flex-col border-r bg-white/80 backdrop-blur sm:flex">
-      <div className="px-4 py-4 text-xl font-semibold tracking-tight">
+    <aside className={styles.aside}>
+      <div className={styles.brand}>
         Paperflow CMS
       </div>
-      <nav className="mt-2 flex-1 space-y-1 px-2">
+      <nav className={styles.nav}>
         {links.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className={clsx(
-              "block rounded-md px-3 py-2 text-sm font-medium transition-colors",
-              pathname === link.href
-                ? "bg-slate-900 text-white"
-                : "text-slate-700 hover:bg-slate-100"
-            )}
+            className={`${styles.link} ${
+              pathname === link.href ? styles.linkActive : styles.linkDefault
+            }`}
           >
             {link.label}
           </Link>
@@ -38,4 +35,3 @@ export default function Sidebar() {
     </aside>
   );
 }
-

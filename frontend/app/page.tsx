@@ -13,6 +13,7 @@ import {
   type ConferenceSummary,
   type PaperSummary,
 } from "@/lib/api";
+import styles from "./page.module.css";
 
 function PublicLanding() {
   const [confs, setConfs] = useState<ConferenceSummary[]>([]);
@@ -26,10 +27,10 @@ function PublicLanding() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="flex items-center justify-between border-b bg-white px-6 py-4 shadow-sm">
-        <div className="text-xl font-semibold tracking-tight">Paperflow CMS</div>
-        <div className="flex items-center gap-3">
+    <div className={styles.landing}>
+      <header className={styles.landingHeader}>
+        <div className={styles.landingBrand}>Paperflow CMS</div>
+        <div className={styles.headerActions}>
           <Link href="/auth/login">
             <Button variant="secondary">Log in</Button>
           </Link>
@@ -39,30 +40,28 @@ function PublicLanding() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <h1 className="text-3xl font-semibold tracking-tight">
+      <main className={styles.landingMain}>
+        <h1 className={styles.landingTitle}>
           Upcoming Conferences
         </h1>
-        <p className="mt-2 text-slate-500">
+        <p className={styles.landingSubtitle}>
           Browse open conferences. Log in to submit papers, review assignments,
           or manage your conference.
         </p>
 
         {loading ? (
-          <p className="mt-8 text-sm text-slate-500">Loading...</p>
+          <p className={styles.statusText}>Loading...</p>
         ) : confs.length === 0 ? (
-          <p className="mt-8 text-sm text-slate-500">
+          <p className={styles.statusText}>
             No conferences available right now.
           </p>
         ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={styles.confGrid}>
             {confs.map((conf) => (
               <Card key={conf.id}>
-                <div className="text-xs uppercase tracking-wide text-slate-400">
-                  {conf.id}
-                </div>
-                <div className="mt-1 text-lg font-semibold">{conf.title}</div>
-                <p className="mt-3 text-xs text-slate-500">
+                <div className={styles.confId}>{conf.id}</div>
+                <div className={styles.confTitle}>{conf.title}</div>
+                <p className={styles.confHint}>
                   Log in to submit a paper or manage this conference.
                 </p>
               </Card>
@@ -74,10 +73,10 @@ function PublicLanding() {
   );
 }
 
-function ProfileDashboard({email}: {email: string;roles: string[];}) {  // parameters wont come 
+function ProfileDashboard({email}: {email: string;roles: string[];}) {  // parameters wont come
   /*
-  and why that is ? some one can both be an admin of a conference and author in another conference 
-  we will show two divs , one where his created conferences will be shown(the lower div) , the upper div will show his participated conferences 
+  and why that is ? some one can both be an admin of a conference and author in another conference
+  we will show two divs , one where his created conferences will be shown(the lower div) , the upper div will show his participated conferences
   */
   const [confs, setConfs] = useState<ConferenceSummary[]>([]);
   const [individualPaper,setIndividualPaper]=useState<PaperSummary[]>([]);
@@ -98,14 +97,8 @@ function ProfileDashboard({email}: {email: string;roles: string[];}) {  // param
         .catch(() => setConfs([]))
     );
 
-    // promises.push(
-    //   listConferenceAllPapers() //where do i get the conference id ? 
-    //     .then((res) => setConferenceAllPapers(res.data))
-    //     .catch(() => setConferenceAllPapers([]))
-    // );
-
     promises.push(
-      listIndividualPapers(currentUserId).then((res)=> setIndividualPaper(res.data))//user id goes here 
+      listIndividualPapers(currentUserId).then((res)=> setIndividualPaper(res.data))//user id goes here
       .catch(()=> setIndividualPaper([]))
     );
 
@@ -114,41 +107,33 @@ function ProfileDashboard({email}: {email: string;roles: string[];}) {  // param
 
   return (
     <AppShell>
-      <div className="space-y-10">
+      <div className={styles.dashboardBody}>
         {/* Profile header */}
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className={styles.welcomeTitle}>
             Welcome back,{" "}
-            <span className="text-slate-600">{username || "User"}</span>
+            <span className={styles.usernameHighlight}>{username || "User"}</span>
           </h1>
-          {/* <p className="mt-1 text-sm text-slate-500">
-            Role:{" "}
-            <span className="font-medium text-slate-700">
-              {roles.join(", ") || "AUTHOR"}
-            </span>
-          </p> */}
         </div>
 
-
-        
 {/*=================================================================================================================================*/}
  {/*===================== Conferences as Admin – Admin only ==================================================================*/}
- {/*=================================================================================================================================*/}       
+ {/*=================================================================================================================================*/}
           <AdminConferencesSection confs={confs} loading={loading} />
-      
+
 {/*=================================================================================================================================*/}
  {/*===================== Conferences as Reviewer – REVIEWER only ==================================================================*/}
- {/*=================================================================================================================================*/}       
+ {/*=================================================================================================================================*/}
           <ReviewerDashboard userId={userId} />
-        
+
 
 {/*=================================================================================================================================*/}
  {/*===================== Conferences as Author  ==================================================================*/}
- {/*=================================================================================================================================*/}       
+ {/*=================================================================================================================================*/}
 
         <section>
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>
               Conferences Where You Published
             </h2>
             <Link href="/conferences">
@@ -156,27 +141,24 @@ function ProfileDashboard({email}: {email: string;roles: string[];}) {  // param
             </Link>
           </div>
           {loading ? (
-            <p className="mt-3 text-sm text-slate-500">Loading…</p>
+            <p className={styles.emptyText}>Loading…</p>
           ) : individualPaper.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">
+            <p className={styles.emptyText}>
               No submissions yet.{" "}
-              <Link
-                href="/conferences"
-                className="font-medium text-slate-700 underline underline-offset-2"
-              >
+              <Link href="/conferences" className={styles.browseLink}>
                 Browse conferences
               </Link>{" "}
               to submit a paper.
             </p>
           ) : (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className={styles.paperGrid}>
               {individualPaper.map((p) => (
                 <Card key={p.id}>
-                  <div className="text-xs uppercase tracking-wide text-slate-400">
+                  <div className={styles.confLabel}>
                     Conference: {p.conference_name}
                   </div>
-                  <div className="mt-1 font-semibold">{p.title}</div>
-                  <div className="mt-1 text-xs text-slate-500">
+                  <div className={styles.paperTitle}>{p.title}</div>
+                  <div className={styles.paperStatus}>
                     Status: {p.status}
                   </div>
                 </Card>

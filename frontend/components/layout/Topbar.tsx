@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import styles from "./Topbar.module.css";
 
 export default function Topbar() {
   const router = useRouter();
@@ -26,19 +27,19 @@ export default function Topbar() {
   }
 
   return (
-    <header className="flex items-center justify-between border-b bg-white/80 px-4 py-3 backdrop-blur">
-      <div className="text-sm font-medium text-slate-700">
-        Hello, <span className="font-semibold">{email || "Guest"}</span>
+    <header className={styles.header}>
+      <div className={styles.greeting}>
+        Hello, <span className={styles.bold}>{email || "Guest"}</span>
       </div>
-      <div className="flex items-center gap-3 text-xs text-slate-500">
+      <div className={styles.rightSection}>
         {roles.length > 0 && (
-          <span className="hidden sm:inline">
+          <span className={styles.roleText}>
             Role: {roles.join(", ")}
           </span>
         )}
         <button
           onClick={handleLogout}
-          className="rounded-md border px-3 py-1 text-xs font-medium hover:bg-slate-50"
+          className={styles.logoutBtn}
         >
           Logout
         </button>
@@ -46,4 +47,3 @@ export default function Topbar() {
     </header>
   );
 }
-
