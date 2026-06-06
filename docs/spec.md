@@ -156,3 +156,55 @@ Components
     • Flagging Module: Allows reporting of issues or inconsistencies
 
 
+---
+
+## Microservice Breakdown
+
+The 13 modules above map onto the following backend microservices. Module 3 (Homepage) is treated as a frontend concern (Next.js), not a backend service.
+
+### Strict breakdown — 9 backend microservices
+
+| # | Microservice | Spec modules covered | Owns |
+|---|---|---|---|
+| 1 | **Identity** | 1 Registration, 2 Profile | Users, roles, verification tokens, profile data, participation history |
+| 2 | **Conference** | 4 Conference, 6 Conference Creation (CFP), 9 Chair (edit) | Conferences, CFPs, deadlines, venue, research area |
+| 3 | **Submission** | 5 Author / Submission | Papers, abstracts, PDF storage, single/double-blind metadata, paper status |
+| 4 | **Assignment** | 9 Chair (invite + paper assignment), 13 Conflict Resolution | Invitations, reviewer↔paper assignments, COI detection, manual + auto assign |
+| 5 | **Review** | 7 Reviewer dashboard, 8 Review, 11 Paper Management views | Reviews, scores, confidence, recommendations |
+| 6 | **Decision / Workflow** | 10 PC Chair coordination, decision aggregation | Stateless. Aggregates reviews, suggests Accept/Reject/Revise. *Implemented today as the FastAPI service.* |
+| 7 | **Notification** | 12 Reminder & Notification, 13 Email Service | Email templates, in-app notifications, reminders, status alerts |
+| 8 | **Payment** | 13 Payment Module | Conference billing config, per-paper or flat fees, payment records |
+| 9 | **Flagging / Moderation** | 13 Flagging Module | Issue reports, moderation queue |
+
+Plus the **Frontend (Next.js)** covering module 3 Homepage (banner, listings, notification panel) — UI, not a backend microservice.
+
+### Pragmatic small-team grouping — 5 services (MVP)
+
+Nine services is too many for a small team. For the MVP, group correlated domains under a single owner:
+
+| Service | Combines spec modules | Suggested owner |
+|---|---|---|
+| **Identity + Notifications** | 1, 2, 12, 13 Email | Both touch the User entity — one dev |
+| **Conference + Payment** | 4, 6, 9 edit, 13 Payment | Chair-facing flows together |
+| **Submission** | 5 | File handling specialist (PDF upload, storage) |
+| **Assignment + Review + Decision** | 7, 8, 9 assign, 10, 11, 13 COI + FastAPI | Logic-dense; strongest dev |
+| **Flagging** | 13 Flagging | Deferred to post-MVP |
+
+So: **5 services to start, 9 once you scale.** This is roughly the EasyChair shape — they ship reminder, payment, and COI as distinct subsystems, but you don't need to start that way.
+
+### Boundary rules to make the split actually hold
+
+The current monolith (`backend-spring/`) already has packages aligned with the strict 9. To prepare for an eventual split into separate processes:
+
+- **No JPA relationships across service boundaries.** Cross-service references must use IDs only — never `@ManyToOne` to an entity owned by another service.
+- **Each service exposes a DTO; nobody imports another service's entity.**
+- **DB tables are owned by exactly one service.** Today they share a schema; mark each table's owner in a comment so teams don't reach in.
+- **The Decision / Workflow service (FastAPI) is already split out** — treat it as the reference for how the others should look post-split.
+
+Today's load-bearing cross-service references that would need to become HTTP/gRPC calls:
+- `Paper.createdBy` → Identity service
+- `Paper.conference` → Conference service
+- `Assignment.reviewer` → Identity service
+- `Assignment.paper` → Submission service
+
+
