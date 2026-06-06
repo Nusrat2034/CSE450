@@ -7,6 +7,7 @@ import Card from "@/components/ui/Card";
 import { useState } from "react";
 import { registerUser } from "@/lib/api";
 import { useRouter } from "next/navigation";
+import styles from "./page.module.css";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -45,60 +46,48 @@ export default function SignupPage() {
   }
 
   return (
-    <AppShell bare>
-      <div className="flex h-full items-center justify-center">
-        <Card className="w-full max-w-md">
-          <h1 className="text-xl font-semibold tracking-tight">Sign up</h1>
-          <p className="mt-1 text-sm text-slate-500">
+    <AppShell>
+      <div className={styles.centered}>
+        <Card className={styles.cardWidth}>
+          <h1 className={styles.title}>Sign up</h1>
+          <p className={styles.subtitle}>
             Create a mock account for the demo.
           </p>
-          <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
+          <form className={styles.form} onSubmit={handleSubmit}>
             <Input
               label="Full name"
               value={form.fullName}
-              onChange={(e) =>
-                setForm({ ...form, fullName: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
               required
             />
             <Input
               label="Email"
               type="email"
               value={form.email}
-              onChange={(e) =>
-                setForm({ ...form, email: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
             />
             <Input
               label="Password"
               type="password"
               value={form.password}
-              onChange={(e) =>
-                setForm({ ...form, password: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
               required
             />
             <Input
               label="Affiliation"
               value={form.affiliation}
-              onChange={(e) =>
-                setForm({ ...form, affiliation: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, affiliation: e.target.value })}
             />
             <Input
               label="Country"
               value={form.country}
-              onChange={(e) =>
-                setForm({ ...form, country: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, country: e.target.value })}
             />
             {message && (
-              <p className="text-xs text-slate-600">
-                {message}
-              </p>
+              <p className={styles.message}>{message}</p>
             )}
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className={styles.fullWidth} disabled={loading}>
               {loading ? "Signing up..." : "Sign up"}
             </Button>
           </form>
@@ -107,4 +96,3 @@ export default function SignupPage() {
     </AppShell>
   );
 }
-

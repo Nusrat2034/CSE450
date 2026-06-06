@@ -1,0 +1,49 @@
+.base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+  border: none;
+  cursor: pointer;
+}
+
+.base:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #94a3b8;
+}
+
+.base:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: #1e293b;
+}
+
+.secondary {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.ghost {
+  background-color: transparent;
+  color: #334155;
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: #f1f5f9;
+}

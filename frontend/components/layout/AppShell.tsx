@@ -2,25 +2,15 @@
 import type { ReactNode } from "react";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import styles from "./AppShell.module.css";
 
-export default function AppShell({ children, bare = false }: { 
-  children: ReactNode;
-  bare?: boolean;
-}) {
-  if (bare) {
-    return (
-      <div className="h-screen bg-slate-50">
-        {children}
-      </div>
-    );
-  }
-
+export default function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen">
+    <div className={styles.wrapper}>
       <Sidebar />
-      <div className="flex flex-1 flex-col">
+      <div className={styles.contentCol}>
         <Topbar />
-        <main className="flex-1 overflow-y-auto bg-slate-50 p-6">
+        <main className={styles.main}>
           {children}
         </main>
       </div>

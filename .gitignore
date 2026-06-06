@@ -1,17 +1,14 @@
-
 .github/
 .vscode/
 node_modules/
 package-lock.json
 __pycache__/
 *.class
-.venv/ 
+*.pyc
+.venv/
 .venv312/
 .env/
 .next/
-*.class
-<<<<<<< HEAD
 backend-spring/target/
-=======
 frontend/.next/
->>>>>>> nidhi
+uploads/

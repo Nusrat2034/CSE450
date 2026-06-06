@@ -1,17 +1,19 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/paperflow
-    driverClassName: org.postgresql.Driver
-    username: paperflow_user
-    password: paperflow123
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/paperflow}
+    username: ${DB_USER:paperflow}
+    password: ${DB_PASSWORD:paperflow}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
     properties:
       hibernate:
-        format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        timezone:
+          default_storage: NORMALIZE
   servlet:
     multipart:
       max-file-size: 50MB

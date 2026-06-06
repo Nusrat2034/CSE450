@@ -3,18 +3,16 @@ package com.paperflow.cms.web;
 import com.paperflow.cms.domain.Paper;
 import com.paperflow.cms.service.PaperService;
 import com.paperflow.cms.web.dto.PaperDtos;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-
-import org.springframework.http.MediaType;
 
 @RestController
 @RequestMapping("/paperflow/v1")
@@ -26,79 +24,60 @@ public class PaperController {
         this.paperService = paperService;
     }
 
-    @GetMapping("/papers")
-    public ResponseEntity<PaperDtos.ListPapersResponse> list(
-        @RequestParam(name = "conferenceId", required = false) String conferenceId,
-    @RequestParam(name = "authorId", required = false) String authorId) {
-        List<Paper> papers = paperService.listPapers(conferenceId,authorId);
+    @GetMapping(value = "/papers", params = "conferenceId")
+    public ResponseEntity<PaperDtos.ListPapersResponse> listConferencePapers(
+        @RequestParam(name = "conferenceId") String conferenceId
+    ) {
+        List<Paper> papers = paperService.listConferencePapers(conferenceId);
         List<PaperDtos.PaperSummary> data = papers.stream()
             .map(p -> new PaperDtos.PaperSummary(
                 p.getId(),
                 p.getTitle(),
                 p.getStatus().name(),
-                p.getConference().getId(),
                 p.getConference().getTitle()
             ))
             .toList();
         return ResponseEntity.ok(new PaperDtos.ListPapersResponse(data, data.size()));
     }
 
-    // @PostMapping("/papers")
-    // public ResponseEntity<PaperDtos.SubmitPaperResponse> submit(
-    //     @RequestBody PaperDtos.SubmitPaperRequest request
-    // ) {
-    //     Paper paper = paperService.submitPaper(
-    //         request.conferenceId(),
-    //         request.title(),
-    //         request.paperAbstract(),
-    //         request.track()
-    //     );
-    //     return ResponseEntity.ok(
-    //         new PaperDtos.SubmitPaperResponse(
-    //             paper.getId(),
-    //             paper.getStatus().name()
-    //         )
-    //     );
-    // }
+    @GetMapping(value = "/papers", params = "userId")
+    public ResponseEntity<PaperDtos.ListPapersResponse> listIndividualPapers(
+        @RequestParam(name = "userId") String userId
+    ) {
+        List<Paper> papers = paperService.listIndividualPapers(userId);
+        List<PaperDtos.PaperSummary> data = papers.stream()
+            .map(p -> new PaperDtos.PaperSummary(
+                p.getId(),
+                p.getTitle(),
+                p.getStatus().name(),
+                p.getConference().getTitle()
+            ))
+            .toList();
+        return ResponseEntity.ok(new PaperDtos.ListPapersResponse(data, data.size()));
+    }
 
-// @PostMapping(value = "/papers", consumes =  MediaType.MULTIPART_FORM_DATA_VALUE)
-// public Paper submitPaper(
-//     @RequestParam String conferenceId,
-//     @RequestParam String title,
-//     @RequestParam String abstractText,
-//     @RequestParam String track,
-//     @RequestParam MultipartFile file
-// ) {
-//     return paperService.submitPaper(conferenceId, title, abstractText, track, file);
-// }
-   @PostMapping(value = "/papers/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-public ResponseEntity<PaperDtos.SubmitPaperResponse> uploadPaper(
-    @RequestParam(name = "conferenceId") String conferenceId,
-    @RequestParam(name = "title") String title,
-    @RequestParam(name = "abstractText") String abstractText,
-    @RequestParam(name = "track") String track,
-    @RequestParam(name = "file") MultipartFile file,
-    @RequestParam(name = "authorId", required = false) String authorId) {
-
-    // System.out.println(" CONTROLLER HIT");
-
-    Paper paper = paperService.submitPaper(
-        conferenceId,
-        title,
-        abstractText,
-        track,
-        file,
-        authorId 
-    );
-
-    // System.out.println("SERVICE RETURNED");
-
-    return ResponseEntity.ok(
-        new PaperDtos.SubmitPaperResponse(
-            paper.getId(),
-            paper.getStatus().name()
-        )
-    );
+    @PostMapping(value = "/papers", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<PaperDtos.SubmitPaperResponse> submitPaper(
+        @RequestParam(name = "conferenceId") String conferenceId,
+        @RequestParam(name = "userId", required = false) String userId,
+        @RequestParam(name = "title") String title,
+        @RequestParam(name = "abstractText") String abstractText,
+        @RequestParam(name = "researchArea", required = false) String researchArea,
+        @RequestParam(name = "file") MultipartFile file
+    ) {
+        Paper paper = paperService.uploadPaper(
+            conferenceId,
+            userId,
+            title,
+            abstractText,
+            researchArea,
+            file
+        );
+        return ResponseEntity.ok(
+            new PaperDtos.SubmitPaperResponse(
+                paper.getId(),
+                paper.getStatus().name()
+            )
+        );
+    }
 }
-}
-

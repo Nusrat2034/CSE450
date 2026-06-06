@@ -3,9 +3,13 @@ package com.paperflow.cms.web;
 import com.paperflow.cms.domain.Assignment;
 import com.paperflow.cms.domain.Review;
 import com.paperflow.cms.service.AssignmentService;
+import com.paperflow.cms.web.dto.PaperDtos;
 import com.paperflow.cms.web.dto.ReviewDtos;
+import com.paperflow.cms.web.dto.ReviewerAssignmentDtos;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,13 +29,62 @@ public class ReviewController {
         this.assignmentService = assignmentService;
     }
 
+    @PostMapping("/conferences/{id}/invite")
+    public ResponseEntity<?> inviteReviewers(
+        @PathVariable("id") String conferenceId,
+        @RequestBody ReviewerAssignmentDtos.InviteReviewersRequest request
+    ) {
+        try {
+            ReviewerAssignmentDtos.InviteReviewersResponse response =
+                assignmentService.inviteReviewers(conferenceId, request.emails());
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        }
+    }
+
+    @PostMapping("/conferences/{id}/assign")
+    public ResponseEntity<?> assignReviewers(@PathVariable("id") String conferenceId) {
+        try {
+            ReviewerAssignmentDtos.AssignReviewersResponse response =
+                assignmentService.assignReviewers(conferenceId);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        }
+    }
+
+    @GetMapping("/conferences/{id}/assignments")
+    public ResponseEntity<?> conferenceAssignments(@PathVariable("id") String conferenceId) {
+        try {
+            ReviewerAssignmentDtos.ConferenceAssignmentsResponse response =
+                assignmentService.conferenceAssignments(conferenceId);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+    }
+
+    @GetMapping("/conferences/{id}/submissions")
+    public ResponseEntity<PaperDtos.ConferenceSubmissionsResponse> conferenceSubmissions(
+        @PathVariable("id") String conferenceId
+    ) {
+        try {
+            return ResponseEntity.ok(assignmentService.conferenceSubmissionStats(conferenceId));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
     @PostMapping("/assignments")
     public ResponseEntity<ReviewDtos.ManualAssignmentResponse> manualAssignment(
         @RequestBody ReviewDtos.ManualAssignmentRequest request
     ) {
         Assignment assignment = assignmentService.createManualAssignment(
             request.paperId(),
-            request.reviewerId()
+            request.reviewerEmail()
         );
         return ResponseEntity.ok(
             new ReviewDtos.ManualAssignmentResponse(
@@ -39,6 +92,13 @@ public class ReviewController {
                 "ASSIGNED"
             )
         );
+    }
+
+    @GetMapping("/reviews/reviewer-dashboard")
+    public ResponseEntity<ReviewerAssignmentDtos.ReviewerDashboardResponse> reviewerDashboard(
+        @RequestParam("reviewerId") String reviewerId
+    ) {
+        return ResponseEntity.ok(assignmentService.reviewerDashboard(reviewerId));
     }
 
     @GetMapping("/reviews/pending")

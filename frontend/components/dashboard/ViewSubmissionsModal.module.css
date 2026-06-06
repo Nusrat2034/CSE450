@@ -1,0 +1,145 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(15, 23, 42, 0.35);
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.modal {
+  width: 100%;
+  max-width: 56rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  padding: 1.25rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modalTitle {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.paperCount {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.statusText {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.errorText {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: #e11d48;
+}
+
+.tableWrapper {
+  margin-top: 1rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+}
+
+.table {
+  min-width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.thead {
+  background-color: #f8fafc;
+  color: #475569;
+}
+
+.th {
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+}
+
+.thCenter {
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.tableRow {
+  border-top: 1px solid #f1f5f9;
+}
+
+.tdTitle {
+  padding: 0.75rem 1rem;
+  color: #1e293b;
+}
+
+.td {
+  padding: 0.75rem 1rem;
+}
+
+.tdCenter {
+  padding: 0.75rem 1rem;
+  text-align: center;
+  color: #334155;
+}
+
+.tdCenterBold {
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-weight: 500;
+  color: #334155;
+}
+
+.muted {
+  color: #94a3b8;
+}
+
+/* Status badge base */
+.statusBadge {
+  display: inline-block;
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Status badge variants */
+.statusSlate {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.statusBlue {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.statusEmerald {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+.statusRose {
+  background-color: #ffe4e6;
+  color: #be123c;
+}
+
+.statusAmber {
+  background-color: #fef3c7;
+  color: #b45309;
+}

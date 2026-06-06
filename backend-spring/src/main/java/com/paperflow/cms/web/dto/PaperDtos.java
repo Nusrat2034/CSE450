@@ -6,10 +6,11 @@ public class PaperDtos {
 
     public record SubmitPaperRequest(
         String conferenceId,
+        String userId,
         String title,
         @JsonProperty("abstract") String paperAbstract,
         java.util.List<String> authors,
-        String track
+        String researchArea
     ) {}
 
     public record SubmitPaperResponse(
@@ -21,13 +22,25 @@ public class PaperDtos {
         String id,
         String title,
         String status,
-        String conferenceId,
-        String conferenceTitle
+        String conference_name
     ) {}
 
     public record ListPapersResponse(
         java.util.List<PaperSummary> data,
         long total
     ) {}
-}
 
+    public record PaperSubmissionSummary(
+        String paperId,
+        String paperTitle,
+        String status,
+        int reviewerCount,
+        double averageScore
+    ) {}
+
+    public record ConferenceSubmissionsResponse(
+        String conferenceId,
+        int totalPapers,
+        java.util.List<PaperSubmissionSummary> papers
+    ) {}
+}

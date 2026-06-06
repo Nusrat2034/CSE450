@@ -28,13 +28,18 @@ public class ConferenceController {
     public ResponseEntity<ConferenceDtos.CreateConferenceResponse> create(
         @RequestBody ConferenceDtos.CreateConferenceRequest request
     ) {
+        System.out.println("within confrence controller");
         Conference c = conferenceService.createConference(
+            request.chairId(),
             request.title(),
             request.acronym(),
             request.researchArea(),
             request.startDate(),
+            request.endDate(),
+            request.submissionDeadline(),
             request.venue()
         );
+        System.out.println("working fine bruh ");
         return ResponseEntity.ok(
             new ConferenceDtos.CreateConferenceResponse(
                 c.getId(),
@@ -55,6 +60,7 @@ public class ConferenceController {
             .map(c -> new ConferenceDtos.ConferenceSummary(
                 c.getId(),
                 c.getTitle(),
+                c.getResearchArea(),
                 null
             ))
             .toList();
@@ -63,4 +69,3 @@ public class ConferenceController {
         return ResponseEntity.ok(new ConferenceDtos.ListConferencesResponse(data, meta));
     }
 }
-

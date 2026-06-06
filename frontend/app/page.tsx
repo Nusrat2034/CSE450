@@ -3,22 +3,21 @@
 import AppShell from "@/components/layout/AppShell";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import AdminConferencesSection from "@/components/dashboard/AdminConferencesSection";
+import ReviewerDashboard from "@/components/dashboard/ReviewerDashboard";
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   listConferences,
-  listPapers,
-  getPendingReviews,
+  listIndividualPapers,
   type ConferenceSummary,
   type PaperSummary,
 } from "@/lib/api";
-import { useRouter } from "next/navigation";
+import styles from "./page.module.css";
 
 function PublicLanding() {
   const [confs, setConfs] = useState<ConferenceSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [fullName, setFullName] = useState<string>("");
-  const [roles, setRoles] = useState<string[]>([]);
 
   useEffect(() => {
     listConferences({ page: 1, limit: 20 })
@@ -26,19 +25,12 @@ function PublicLanding() {
       .catch(() => setConfs([]))
       .finally(() => setLoading(false));
   }, []);
-  useEffect(() => {
-    setFullName(localStorage.getItem("fullName") ?? "");
-    try {
-      setRoles(JSON.parse(localStorage.getItem("roles") ?? "[]"));
-    } catch {
-      setRoles([]);
-    }
-  }, []);
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="flex items-center justify-between border-b bg-white px-6 py-4 shadow-sm">
-        <div className="text-xl font-semibold tracking-tight">Paperflow CMS</div>
-        <div className="flex items-center gap-3">
+    <div className={styles.landing}>
+      <header className={styles.landingHeader}>
+        <div className={styles.landingBrand}>Paperflow CMS</div>
+        <div className={styles.headerActions}>
           <Link href="/auth/login">
             <Button variant="secondary">Log in</Button>
           </Link>
@@ -48,30 +40,24 @@ function PublicLanding() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Upcoming Conferences
-        </h1>
-        <p className="mt-2 text-slate-500">
+      <main className={styles.landingMain}>
+        <h1 className={styles.landingTitle}>Upcoming Conferences</h1>
+        <p className={styles.landingSubtitle}>
           Browse open conferences. Log in to submit papers, review assignments,
           or manage your conference.
         </p>
 
         {loading ? (
-          <p className="mt-8 text-sm text-slate-500">Loading...</p>
+          <p className={styles.statusText}>Loading...</p>
         ) : confs.length === 0 ? (
-          <p className="mt-8 text-sm text-slate-500">
-            No conferences available right now.
-          </p>
+          <p className={styles.statusText}>No conferences available right now.</p>
         ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={styles.confGrid}>
             {confs.map((conf) => (
               <Card key={conf.id}>
-                <div className="text-xs uppercase tracking-wide text-slate-400">
-                  {conf.id}
-                </div>
-                <div className="mt-1 text-lg font-semibold">{conf.title}</div>
-                <p className="mt-3 text-xs text-slate-500">
+                <div className={styles.confId}>{conf.id}</div>
+                <div className={styles.confTitle}>{conf.title}</div>
+                <p className={styles.confHint}>
                   Log in to submit a paper or manage this conference.
                 </p>
               </Card>
@@ -83,37 +69,18 @@ function PublicLanding() {
   );
 }
 
-function ProfileDashboard({
-  email,
-  roles,
-}: {
-  email: string;
-  roles: string[];
-}) {
-  const router = useRouter();
-
-  const [fullName, setFullName] = useState<string>("");
+function ProfileDashboard({ email }: { email: string; roles: string[] }) {
   const [confs, setConfs] = useState<ConferenceSummary[]>([]);
-  const [papers, setPapers] = useState<PaperSummary[]>([]);
-  const [assignments, setAssignments] = useState<
-    {
-      paperTitle: string;
-      deadline: string;
-      status: string;
-      assignmentId: string;
-    }[]
-  >([]);
+  const [individualPaper, setIndividualPaper] = useState<PaperSummary[]>([]);
+  const [userId, setUserId] = useState("");
   const [loading, setLoading] = useState(true);
-  
-  useEffect(() => {
-    setFullName(localStorage.getItem("fullName") ?? "");
-  }, []);
 
-  const isChair = roles.includes("CHAIR");
-  const isReviewer = roles.includes("REVIEWER");
+  const username: string = email.split("@")[0];
 
   useEffect(() => {
-    const userId = localStorage.getItem("userId") ?? "";
+    const currentUserId = localStorage.getItem("userId") ?? "";
+    setUserId(currentUserId);
+
     const promises: Promise<void>[] = [];
 
     promises.push(
@@ -123,156 +90,57 @@ function ProfileDashboard({
     );
 
     promises.push(
-      listPapers(undefined, userId) 
-        .then((res) => setPapers(res.data))
-        .catch(() => setPapers([]))
+      listIndividualPapers(currentUserId)
+        .then((res) => setIndividualPaper(res.data))
+        .catch(() => setIndividualPaper([]))
     );
-
-    if (userId) {
-      promises.push(
-        getPendingReviews(userId)
-          .then((res) => setAssignments(res.assignments))
-          .catch(() => setAssignments([]))
-      );
-    }
 
     Promise.all(promises).finally(() => setLoading(false));
   }, []);
 
   return (
     <AppShell>
-      <div className="space-y-10">
-        {/* Profile header */}
+      <div className={styles.dashboardBody}>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className={styles.welcomeTitle}>
             Welcome back,{" "}
-            <span className="text-slate-600">{fullName || "User"}</span>
+            <span className={styles.usernameHighlight}>{username || "User"}</span>
           </h1>
-          {/* <p className="mt-1 text-sm text-slate-500">
-            Role:{" "}
-            <span className="font-medium text-slate-700">
-              {roles.join(", ") || "AUTHOR"}
-            </span>
-          </p> */}
         </div>
 
-        {/* Conferences as Admin – CHAIR only */}
-        {isChair && (
-          <section>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
-                Conferences You Administer
-              </h2>
-              <Link href="/conferences/new">
-                <Button>New Conference</Button>
-              </Link>
-            </div>
-            {loading ? (
-              <p className="mt-3 text-sm text-slate-500">Loading…</p>
-            ) : confs.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">
-                No conferences yet.
-              </p>
-            ) : (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {confs.map((conf) => (
-                  <Card key={conf.id}>
-                    <div className="text-xs uppercase tracking-wide text-slate-400">
-                      {conf.id}
-                    </div>
-                    <div className="mt-1 font-semibold">{conf.title}</div>
-                    <div className="mt-4 flex justify-end">
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          router.push(`/conferences/${conf.id}/submit`)
-                        }
-                      >
-                        View Submissions
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        {/* Conferences as Admin – Admin only */}
+        <AdminConferencesSection confs={confs} loading={loading} />
 
         {/* Conferences as Reviewer – REVIEWER only */}
-        {isReviewer && (
-          <section>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
-                Conferences You Review
-              </h2>
-              <Link href="/reviewer">
-                <Button variant="secondary">All Assignments</Button>
-              </Link>
-            </div>
-            {loading ? (
-              <p className="mt-3 text-sm text-slate-500">Loading…</p>
-            ) : assignments.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">
-                No review assignments yet.
-              </p>
-            ) : (
-              <div className="mt-3 space-y-3">
-                {assignments.map((a) => (
-                  <Card
-                    key={a.assignmentId}
-                    className="flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="text-sm font-medium">{a.paperTitle}</div>
-                      <div className="text-xs text-slate-500">
-                        Deadline: {a.deadline} · Status: {a.status}
-                      </div>
-                    </div>
-                    <Link href={`/reviewer/assignments/${a.assignmentId}`}>
-                      <Button variant="secondary">Review</Button>
-                    </Link>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        <ReviewerDashboard userId={userId} />
 
-        {/* Conferences as Author / Publisher – always shown */}
+        {/* Conferences as Author */}
         <section>
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Conferences Where You Published
-            </h2>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>Conferences Where You Published</h2>
             <Link href="/conferences">
               <Button variant="secondary">Browse Conferences</Button>
             </Link>
           </div>
           {loading ? (
-            <p className="mt-3 text-sm text-slate-500">Loading…</p>
-          ) : papers.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">
+            <p className={styles.emptyText}>Loading…</p>
+          ) : individualPaper.length === 0 ? (
+            <p className={styles.emptyText}>
               No submissions yet.{" "}
-              <Link
-                href="/conferences"
-                className="font-medium text-slate-700 underline underline-offset-2"
-              >
+              <Link href="/conferences" className={styles.browseLink}>
                 Browse conferences
               </Link>{" "}
               to submit a paper.
             </p>
           ) : (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {papers.map((p) => (
-                
+            <div className={styles.paperGrid}>
+              {individualPaper.map((p) => (
                 <Card key={p.id}>
-                  <div className="text-xs uppercase tracking-wide text-slate-400">
-                    Conference: {p.conferenceTitle}
+                  <div className={styles.confLabel}>
+                    Conference: {p.conference_name}
                   </div>
-                  <div className="mt-1 font-semibold">{p.title}</div>
-                  <div className="mt-1 text-xs text-slate-500">
-                    Status: {p.status}
-                  </div>
+                  <div className={styles.paperTitle}>{p.title}</div>
+                  <div className={styles.paperStatus}>Status: {p.status}</div>
                 </Card>
               ))}
             </div>
@@ -302,10 +170,7 @@ export default function HomePage() {
     setIsLoggedIn(!!token);
   }, []);
 
-  // Wait for localStorage hydration before rendering
   if (isLoggedIn === null) return null;
-
   if (!isLoggedIn) return <PublicLanding />;
-
   return <ProfileDashboard email={email} roles={roles} />;
 }

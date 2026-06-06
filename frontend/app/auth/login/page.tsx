@@ -4,10 +4,11 @@ import AppShell from "@/components/layout/AppShell";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Card from "@/components/ui/Card";
-import { useState , useEffect } from "react";
+import { useState, useEffect } from "react";
 import { loginUser } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import styles from "./page.module.css";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     setEmail("");
     setPassword("");
   }, []);
@@ -26,11 +27,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-
-      
       const res = await loginUser({ email, password });
-console.log(res);
-console.log(res.fullName);
       localStorage.setItem("accessToken", res.accessToken);
       localStorage.setItem("userId", res.userId);
       localStorage.setItem("email", res.email);
@@ -47,14 +44,14 @@ console.log(res.fullName);
   }
 
   return (
-    <AppShell bare>
-      <div className="flex h-full items-center justify-center">
-        <Card className="w-full max-w-md">
-          <h1 className="text-xl font-semibold tracking-tight">Login</h1>
-          <p className="mt-1 text-sm text-slate-500">
+    <AppShell>
+      <div className={styles.centered}>
+        <Card className={styles.cardWidth}>
+          <h1 className={styles.title}>Login</h1>
+          <p className={styles.subtitle}>
             Mock authentication for the prototype.
           </p>
-          <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
+          <form className={styles.form} onSubmit={handleSubmit}>
             <Input
               label="Email"
               type="email"
@@ -69,18 +66,18 @@ console.log(res.fullName);
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-                {error && (
-        <div className="rounded-md bg-red-50 p-3 text-xs text-red-600 space-y-1">
-          <p>No account found with these credentials.</p>
-          <p>
-            Don&apos;t have an account?{" "}
-            <Link href="/auth/signup" className="font-medium underline underline-offset-2">
-              Sign up here
-            </Link>
-          </p>
-        </div>
-      )}
-            <Button type="submit" className="w-full" disabled={loading} >
+            {error && (
+              <div className={styles.errorText}>
+                <p>Sorry, an error occurred. Please try with correct credentials.</p>
+                <p>
+                  Don&apos;t have an account?{" "}
+                  <Link href="/auth/signup" className={styles.signupLink}>
+                    Sign up here
+                  </Link>
+                </p>
+              </div>
+            )}
+            <Button type="submit" className={styles.fullWidth} disabled={loading}>
               {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
@@ -89,4 +86,3 @@ console.log(res.fullName);
     </AppShell>
   );
 }
-
