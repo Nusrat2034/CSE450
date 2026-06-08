@@ -6,6 +6,8 @@ import com.paperflow.cms.web.dto.PaperDtos;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,7 +36,7 @@ public class PaperController {
                 p.getId(),
                 p.getTitle(),
                 p.getStatus().name(),
-                p.getConference().getTitle()
+                p.getConferenceId()
             ))
             .toList();
         return ResponseEntity.ok(new PaperDtos.ListPapersResponse(data, data.size()));
@@ -50,7 +52,7 @@ public class PaperController {
                 p.getId(),
                 p.getTitle(),
                 p.getStatus().name(),
-                p.getConference().getTitle()
+                p.getConferenceId()
             ))
             .toList();
         return ResponseEntity.ok(new PaperDtos.ListPapersResponse(data, data.size()));
@@ -73,6 +75,24 @@ public class PaperController {
             researchArea,
             file
         );
+        return ResponseEntity.ok(
+            new PaperDtos.SubmitPaperResponse(
+                paper.getId(),
+                paper.getStatus().name()
+            )
+        );
+    }
+
+
+    @PatchMapping("/papers/{paperId}")
+    public ResponseEntity<PaperDtos.SubmitPaperResponse> updatePaper(
+        @PathVariable String paperId,
+        @RequestParam(required = false) String title,
+        @RequestParam(required = false) String abstractText,
+        @RequestParam(required = false) String researchArea
+    )
+    {
+        Paper paper = paperService.updatePaper(paperId, title, abstractText, researchArea);
         return ResponseEntity.ok(
             new PaperDtos.SubmitPaperResponse(
                 paper.getId(),

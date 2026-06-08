@@ -175,6 +175,7 @@ export interface CreateConferenceRequest {
   endDate: string;
   submissionDeadline: string;
   venue: string;
+  submissionType: string;
 }
 
 export interface CreateConferenceResponse {

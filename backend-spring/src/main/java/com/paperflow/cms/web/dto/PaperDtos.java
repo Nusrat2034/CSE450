@@ -22,7 +22,7 @@ public class PaperDtos {
         String id,
         String title,
         String status,
-        String conference_name
+        String conferenceId
     ) {}
 
     public record ListPapersResponse(

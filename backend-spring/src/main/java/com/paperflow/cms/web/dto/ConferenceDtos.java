@@ -13,7 +13,8 @@ public class ConferenceDtos {
         OffsetDateTime startDate,
         OffsetDateTime endDate,
         OffsetDateTime submissionDeadline,
-        String venue
+        String venue,
+        String submissionType
     ) {}
 
     public record CreateConferenceResponse(

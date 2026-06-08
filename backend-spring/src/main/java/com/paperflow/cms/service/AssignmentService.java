@@ -109,7 +109,7 @@ public class AssignmentService {
         String suggestedStatus = workflowClient.getSuggestedStatus(
             assignment.getId(),
             assignment.getPaper().getId(),
-            assignment.getPaper().getConference().getId(),
+            assignment.getPaper().getConferenceId(),
             assignment.getReviewer().getId(),
             saved
         );
@@ -214,7 +214,7 @@ public class AssignmentService {
     public ReviewerAssignmentDtos.ConferenceAssignmentsResponse conferenceAssignments(String conferenceId) {
         ensureConferenceExists(conferenceId);
         List<Paper> papers = paperRepository.findByConferenceId(conferenceId);
-        List<Assignment> assignments = assignmentRepository.findByPaper_Conference_Id(conferenceId);
+        List<Assignment> assignments = assignmentRepository.findByConferenceId(conferenceId);
 
         Map<String, List<ReviewerAssignmentDtos.ReviewerSummary>> reviewersByPaperId = new LinkedHashMap<>();
         for (Assignment assignment : assignments) {
@@ -250,8 +250,8 @@ public class AssignmentService {
         List<Assignment> assignments = assignmentRepository.findByReviewer_Id(userId);
         Collection<ReviewerAssignmentDtos.ReviewerDashboardPaper> papers = assignments.stream()
             .map(a -> new ReviewerAssignmentDtos.ReviewerDashboardPaper(
-                a.getPaper().getConference().getId(),
-                a.getPaper().getConference().getTitle(),
+                a.getPaper().getConferenceId(),
+                a.getPaper().getConferenceId(),
                 a.getPaper().getId(),
                 a.getPaper().getTitle()
             ))
