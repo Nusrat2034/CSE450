@@ -74,12 +74,15 @@ function ProfileDashboard({ email }: { email: string; roles: string[] }) {
   const [individualPaper, setIndividualPaper] = useState<PaperSummary[]>([]);
   const [userId, setUserId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [fullName, setFullName] = useState("");
 
   const username: string = email.split("@")[0];
 
   useEffect(() => {
     const currentUserId = localStorage.getItem("userId") ?? "";
     setUserId(currentUserId);
+    const storedFullName = localStorage.getItem("fullName") ?? "";
+    setFullName(storedFullName);
 
     const promises: Promise<void>[] = [];
 
@@ -104,7 +107,7 @@ function ProfileDashboard({ email }: { email: string; roles: string[] }) {
         <div>
           <h1 className={styles.welcomeTitle}>
             Welcome back,{" "}
-            <span className={styles.usernameHighlight}>{username || "User"}</span>
+            <span className={styles.usernameHighlight}>{fullName || username || "User"}</span>
           </h1>
         </div>
 
