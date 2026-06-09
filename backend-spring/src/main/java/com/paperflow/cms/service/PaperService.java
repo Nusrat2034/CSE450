@@ -143,4 +143,10 @@ public class PaperService {
         return paperRepository.save(paper);
 
     }
+
+
+    public Paper getPaperById(String paperId) {
+    return paperRepository.findById(paperId)
+        .orElseThrow(() -> new IllegalArgumentException("Paper not found"));
+}
 }

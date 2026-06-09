@@ -111,7 +111,8 @@ public class ReviewController {
                 a.getPaper().getTitle(),
                 Instant.now().toString(),
                 a.getStatus().name(),
-                a.getId()
+                a.getId(),
+                a.getPaper().getId()
             ))
             .toList();
         return ResponseEntity.ok(new ReviewDtos.PendingReviewsResponse(items));

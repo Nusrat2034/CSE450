@@ -246,6 +246,7 @@ export interface PendingReviewsResponse {
     deadline: string;
     status: string;
     assignmentId: string;
+    paperId: string;
   }[];
 }
 
@@ -375,4 +376,17 @@ export function getReviewerDashboard(userId: string) {
     userId
   )}`;
   return request<ReviewerDashboardResponse>(path);
+}
+
+export interface PaperDetail {
+  id: string;
+  title: string;
+  abstractText: string;
+  status: string;
+  conferenceId: string;
+  filePath: string;
+}
+
+export function getPaperDetail(paperId: string) {
+  return request<PaperDetail>(`/paperflow/v1/papers/${paperId}`);
 }

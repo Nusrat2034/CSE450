@@ -100,4 +100,34 @@ public class PaperController {
             )
         );
     }
+
+
+        @GetMapping("/papers/{paperId}")
+    public ResponseEntity<PaperDtos.PaperDetailResponse> getPaper(
+        @PathVariable String paperId
+    ) {
+        Paper paper = paperService.getPaperById(paperId);
+        return ResponseEntity.ok(new PaperDtos.PaperDetailResponse(
+            paper.getId(),
+            paper.getTitle(),
+            paper.getAbstractText(),
+            paper.getStatus().name(),
+            paper.getConferenceId(),
+            paper.getFilePath()
+        ));
+    }
+
+    @GetMapping("/papers/{paperId}/file")
+    public ResponseEntity<org.springframework.core.io.Resource> downloadPaper(
+        @PathVariable String paperId
+    ) throws java.io.IOException {
+        Paper paper = paperService.getPaperById(paperId);
+        java.nio.file.Path path = java.nio.file.Path.of(paper.getFilePath());
+        org.springframework.core.io.Resource resource =
+            new org.springframework.core.io.UrlResource(path.toUri());
+        return ResponseEntity.ok()
+            .header("Content-Disposition", "inline; filename=\"" + path.getFileName() + "\"")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(resource);
+    }
 }
