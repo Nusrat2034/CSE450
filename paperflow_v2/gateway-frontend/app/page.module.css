@@ -1,0 +1,167 @@
+/* ── PublicLanding ── */
+.landing {
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+.landingHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.landingBrand {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.landingMain {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 64rem;
+  padding: 2.5rem 1.5rem;
+}
+
+.landingTitle {
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.landingSubtitle {
+  margin-top: 0.5rem;
+  color: #64748b;
+}
+
+.statusText {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.confGrid {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .confGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .confGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.confId {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: #94a3b8;
+}
+
+.confTitle {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.confHint {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+/* ── ProfileDashboard ── */
+.dashboardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.welcomeTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.usernameHighlight {
+  color: #475569;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.emptyText {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.browseLink {
+  font-weight: 500;
+  color: #334155;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.paperGrid {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .paperGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .paperGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.confLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: #94a3b8;
+}
+
+.paperTitle {
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+.paperStatus {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}

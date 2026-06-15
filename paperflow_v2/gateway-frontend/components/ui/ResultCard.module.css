@@ -1,0 +1,33 @@
+.cardInner {
+  display: flex;
+  max-width: 24rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.icon {
+  height: 5rem;
+  width: 5rem;
+}
+
+.messageSuccess {
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #16a34a;
+}
+
+.messageError {
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ef4444;
+}
+
+.redirectText {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
