@@ -31,7 +31,8 @@ public class ReviewDtos {
             String paperTitle,
             String deadline,
             String status,
-            String assignmentId
+            String assignmentId,
+            String paperId
         ) {}
 
     public record PendingReviewsResponse(

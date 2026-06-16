@@ -37,7 +37,8 @@ public class ConferenceController {
             request.startDate(),
             request.endDate(),
             request.submissionDeadline(),
-            request.venue()
+            request.venue(),
+            request.submissionType()
         );
         System.out.println("working fine bruh ");
         return ResponseEntity.ok(

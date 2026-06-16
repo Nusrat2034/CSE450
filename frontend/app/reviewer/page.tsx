@@ -34,7 +34,10 @@ export default function ReviewerDashboardPage() {
                   Deadline: {a.deadline} · Status: {a.status}
                 </div>
               </div>
-              <Link href={`/reviewer/assignments/${a.assignmentId}`}>
+              {/* <Link href={`/reviewer/assignments/${a.assignmentId}`}>
+                <Button variant="secondary">Review</Button>
+              </Link> */}
+              <Link href={`/reviewer/assignments/${a.assignmentId}?paperId=${a.paperId}`}>
                 <Button variant="secondary">Review</Button>
               </Link>
             </Card>

@@ -2,6 +2,8 @@ package com.paperflow.cms.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -123,5 +125,17 @@ public class Conference {
 
     public void setChair(User chair) {
         this.chair = chair;
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "submission_type",length = 32)
+
+    private SubmissionType submissionType = SubmissionType.DOUBLE_BLIND;
+
+    public SubmissionType getSubmissionType() {
+        return submissionType;
+    }
+    public void setSubmissionType(SubmissionType submissionType) {
+        this.submissionType = submissionType;
     }
 }

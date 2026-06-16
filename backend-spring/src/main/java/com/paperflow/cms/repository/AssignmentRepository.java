@@ -13,8 +13,8 @@ public interface AssignmentRepository extends JpaRepository<Assignment, String> 
 
     @Query("SELECT a FROM Assignment a JOIN FETCH a.paper WHERE a.reviewer = :reviewer AND a.status = :status")
     List<Assignment> findByReviewerAndStatus(@Param("reviewer") User reviewer, @Param("status") AssignmentStatus status);
-
-    List<Assignment> findByPaper_Conference_Id(String conferenceId);
+    @Query("SELECT a FROM Assignment a JOIN FETCH a.paper WHERE a.paper.conferenceId = :conferenceId")
+    List<Assignment> findByConferenceId(@Param("conferenceId") String conferenceId);
 
     List<Assignment> findByReviewer_Id(String reviewerId);
 }

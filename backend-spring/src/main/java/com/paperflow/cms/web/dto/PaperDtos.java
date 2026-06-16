@@ -22,7 +22,7 @@ public class PaperDtos {
         String id,
         String title,
         String status,
-        String conference_name
+        String conferenceId
     ) {}
 
     public record ListPapersResponse(
@@ -43,4 +43,13 @@ public class PaperDtos {
         int totalPapers,
         java.util.List<PaperSubmissionSummary> papers
     ) {}
+
+    public record PaperDetailResponse(
+    String id,
+    String title,
+    String abstractText,
+    String status,
+    String conferenceId,
+    String filePath
+) {}
 }

@@ -18,7 +18,8 @@ export default function NewConferencePage() {
     startDate: "",
     endDate: "",
     submissionDeadline: "",
-    venue: ""
+    venue: "",
+    submissionType: "DOUBLE_BLIND"
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -37,7 +38,8 @@ export default function NewConferencePage() {
         startDate: new Date(form.startDate).toISOString(),
         endDate: new Date(form.endDate).toISOString(),
         submissionDeadline: new Date(form.submissionDeadline).toISOString(),
-        venue: form.venue
+        venue: form.venue,
+        submissionType: form.submissionType
       });
       setMessage(`Created conference `);
       setTimeout(() => router.push("/conferences"), 1200);
@@ -95,6 +97,20 @@ export default function NewConferencePage() {
             value={form.venue}
             onChange={(e) => setForm({ ...form, venue: e.target.value })}
           />
+
+          <div className={styles.field}>
+          <label className={styles.label}>Submission type</label>
+          <select
+            value={form.submissionType}
+            onChange={(e) => setForm({ ...form, submissionType: e.target.value })}
+            className={styles.select}
+          >
+            <option value="DOUBLE_BLIND">Double-blind</option>
+            <option value="SINGLE_BLIND">Single-blind</option>
+          </select>
+        </div>
+
+
           {message && (
             <p className={styles.message}>{message}</p>
           )}
