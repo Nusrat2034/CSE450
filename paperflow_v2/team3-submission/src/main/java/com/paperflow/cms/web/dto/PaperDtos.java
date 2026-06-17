@@ -1,6 +1,7 @@
 package com.paperflow.cms.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
 
 public class PaperDtos {
 
@@ -9,7 +10,7 @@ public class PaperDtos {
         String userId,
         String title,
         @JsonProperty("abstract") String paperAbstract,
-        java.util.List<String> authors,
+        List<String> authors,
         String researchArea
     ) {}
 
@@ -26,7 +27,7 @@ public class PaperDtos {
     ) {}
 
     public record ListPapersResponse(
-        java.util.List<PaperSummary> data,
+        List<PaperSummary> data,
         long total
     ) {}
 
@@ -41,6 +42,15 @@ public class PaperDtos {
     public record ConferenceSubmissionsResponse(
         String conferenceId,
         int totalPapers,
-        java.util.List<PaperSubmissionSummary> papers
+        List<PaperSubmissionSummary> papers
+    ) {}
+
+    public record PaperDetailResponse(
+        String id,
+        String title,
+        String abstractText,
+        String status,
+        String conferenceId,
+        String filePath
     ) {}
 }

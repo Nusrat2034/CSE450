@@ -6,6 +6,8 @@ import com.paperflow.cms.web.dto.PaperDtos;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,11 +26,33 @@ public class PaperController {
         this.paperService = paperService;
     }
 
-    @GetMapping(value = "/papers", params = "conferenceId")
-    public ResponseEntity<PaperDtos.ListPapersResponse> listConferencePapers(
-        @RequestParam(name = "conferenceId") String conferenceId
+    @PostMapping("/papers")
+    public ResponseEntity<PaperDtos.SubmitPaperResponse> submit(
+        @RequestParam("conferenceId") String conferenceId,
+        @RequestParam("userId") String userId,
+        @RequestParam("title") String title,
+        @RequestParam(value = "abstractText", required = false) String abstractText,
+        @RequestParam("researchArea") String researchArea,
+        @RequestParam("file") MultipartFile file
     ) {
-        List<Paper> papers = paperService.listConferencePapers(conferenceId);
+        Paper p = paperService.uploadPaper(conferenceId, userId, title, abstractText, researchArea, file);
+        return ResponseEntity.ok(new PaperDtos.SubmitPaperResponse(p.getId(), p.getStatus().name()));
+    }
+
+    @GetMapping("/papers")
+    public ResponseEntity<PaperDtos.ListPapersResponse> list(
+        @RequestParam(name = "conferenceId", required = false) String conferenceId,
+        @RequestParam(name = "userId", required = false) String userId
+    ) {
+        List<Paper> papers;
+        if (conferenceId != null) {
+            papers = paperService.listConferencePapers(conferenceId);
+        } else if (userId != null) {
+            papers = paperService.listIndividualPapers(userId);
+        } else {
+            return ResponseEntity.badRequest().build();
+        }
+
         List<PaperDtos.PaperSummary> data = papers.stream()
             .map(p -> new PaperDtos.PaperSummary(
                 p.getId(),
@@ -37,47 +61,52 @@ public class PaperController {
                 p.getConference().getTitle()
             ))
             .toList();
+
         return ResponseEntity.ok(new PaperDtos.ListPapersResponse(data, data.size()));
     }
 
-    @GetMapping(value = "/papers", params = "userId")
-    public ResponseEntity<PaperDtos.ListPapersResponse> listIndividualPapers(
-        @RequestParam(name = "userId") String userId
+    @PatchMapping("/papers/{paperId}")
+    public ResponseEntity<PaperDtos.SubmitPaperResponse> updatePaper(
+        @PathVariable String paperId,
+        @RequestParam(required = false) String title,
+        @RequestParam(required = false) String abstractText,
+        @RequestParam(required = false) String researchArea
     ) {
-        List<Paper> papers = paperService.listIndividualPapers(userId);
-        List<PaperDtos.PaperSummary> data = papers.stream()
-            .map(p -> new PaperDtos.PaperSummary(
-                p.getId(),
-                p.getTitle(),
-                p.getStatus().name(),
-                p.getConference().getTitle()
-            ))
-            .toList();
-        return ResponseEntity.ok(new PaperDtos.ListPapersResponse(data, data.size()));
-    }
-
-    @PostMapping(value = "/papers", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<PaperDtos.SubmitPaperResponse> submitPaper(
-        @RequestParam(name = "conferenceId") String conferenceId,
-        @RequestParam(name = "userId", required = false) String userId,
-        @RequestParam(name = "title") String title,
-        @RequestParam(name = "abstractText") String abstractText,
-        @RequestParam(name = "researchArea", required = false) String researchArea,
-        @RequestParam(name = "file") MultipartFile file
-    ) {
-        Paper paper = paperService.uploadPaper(
-            conferenceId,
-            userId,
-            title,
-            abstractText,
-            researchArea,
-            file
-        );
+        Paper paper = paperService.updatePaper(paperId, title, abstractText, researchArea);
         return ResponseEntity.ok(
             new PaperDtos.SubmitPaperResponse(
                 paper.getId(),
                 paper.getStatus().name()
             )
         );
+    }
+
+    @GetMapping("/papers/{paperId}")
+    public ResponseEntity<PaperDtos.PaperDetailResponse> getPaper(
+        @PathVariable String paperId
+    ) {
+        Paper paper = paperService.getPaperById(paperId);
+        return ResponseEntity.ok(new PaperDtos.PaperDetailResponse(
+            paper.getId(),
+            paper.getTitle(),
+            paper.getAbstractText(),
+            paper.getStatus().name(),
+            paper.getConference().getId(),
+            paper.getFilePath()
+        ));
+    }
+
+    @GetMapping("/papers/{paperId}/file")
+    public ResponseEntity<org.springframework.core.io.Resource> downloadPaper(
+        @PathVariable String paperId
+    ) throws java.io.IOException {
+        Paper paper = paperService.getPaperById(paperId);
+        java.nio.file.Path path = java.nio.file.Path.of(paper.getFilePath());
+        org.springframework.core.io.Resource resource =
+            new org.springframework.core.io.UrlResource(path.toUri());
+        return ResponseEntity.ok()
+            .header("Content-Disposition", "inline; filename=\"" + path.getFileName() + "\"")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(resource);
     }
 }

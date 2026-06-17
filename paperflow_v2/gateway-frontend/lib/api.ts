@@ -170,6 +170,7 @@ export interface CreateConferenceRequest {
   endDate: string;
   submissionDeadline: string;
   venue: string;
+  submissionType: string;
 }
 
 export interface CreateConferenceResponse {
@@ -232,6 +233,19 @@ export async function submitPaper(formData: FormData): Promise<SubmitPaperRespon
   return res.json();
 }
 
+export interface PaperDetail {
+  id: string;
+  title: string;
+  abstractText: string;
+  status: string;
+  conferenceId: string;
+  filePath: string;
+}
+
+export function getPaperDetail(paperId: string) {
+  return request<PaperDetail>(`${SUBMISSION_PATH}/papers/${paperId}`);
+}
+
 // Reviews & Assignments
 
 export interface PendingReviewsResponse {
@@ -240,6 +254,7 @@ export interface PendingReviewsResponse {
     deadline: string;
     status: string;
     assignmentId: string;
+    paperId: string;
   }[];
 }
 

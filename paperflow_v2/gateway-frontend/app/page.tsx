@@ -73,6 +73,7 @@ function ProfileDashboard({ email }: { email: string; roles: string[] }) {
   const [confs, setConfs] = useState<ConferenceSummary[]>([]);
   const [individualPaper, setIndividualPaper] = useState<PaperSummary[]>([]);
   const [userId, setUserId] = useState("");
+  const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(true);
 
   const username: string = email.split("@")[0];
@@ -80,6 +81,8 @@ function ProfileDashboard({ email }: { email: string; roles: string[] }) {
   useEffect(() => {
     const currentUserId = localStorage.getItem("userId") ?? "";
     setUserId(currentUserId);
+    const storedFullName = localStorage.getItem("fullName") ?? "";
+    setFullName(storedFullName);
 
     const promises: Promise<void>[] = [];
 

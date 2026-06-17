@@ -1,6 +1,7 @@
 package com.paperflow.cms.service;
 
 import com.paperflow.cms.domain.Conference;
+import com.paperflow.cms.domain.SubmissionType;
 import com.paperflow.cms.domain.User;
 import com.paperflow.cms.repository.ConferenceRepository;
 import com.paperflow.cms.repository.UserRepository;
@@ -30,7 +31,8 @@ public class ConferenceService {
             OffsetDateTime startDate,
             OffsetDateTime endDate,
             OffsetDateTime submissionDeadline,
-            String venue) {
+            String venue,
+            String submissionType) {
 
         System.out.println("create conference working");
         User chair = userRepository.findById(chairId)
@@ -45,6 +47,13 @@ public class ConferenceService {
         c.setSubmissionDeadline(submissionDeadline);
         c.setVenue(venue);
         c.setStatus("DRAFT");
+        
+        try {
+            c.setSubmissionType(SubmissionType.valueOf(submissionType));
+        } catch (Exception e) {
+            c.setSubmissionType(SubmissionType.DOUBLE_BLIND);
+        }
+
         return conferenceRepository.save(c);
     }
 

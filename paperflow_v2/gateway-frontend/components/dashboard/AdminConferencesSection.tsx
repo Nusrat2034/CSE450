@@ -126,85 +126,70 @@ export default function AdminConferencesSection({ confs, loading }: Props) {
         ) : (
           <div className={styles.grid}>
             {confs.map((conf, index) => (
-              <Card
-                key={conf.id}
-                className={`${styles.card} ${
-                  expandedConferenceId === conf.id
-                    ? styles.cardExpanded
-                    : styles.cardDefault
-                }`}
-              >
-                <button
-                  className={styles.cardButton}
-                  onClick={() =>
-                    setExpandedConferenceId((prev) => (prev === conf.id ? null : conf.id))
-                  }
-                >
-                  <div className={styles.confTitle}>{conf.title}</div>
-                  <div className={styles.researchArea}>
-                    {conf.researchArea}
-                  </div>
-                </button>
-                {expandedConferenceId === conf.id && (
-                  <div className={styles.expandedPanel}>
-                    <div className={styles.infoText}>
-                      Total Submissions:{" "}
-                      <span className={styles.fontMedium}>{42 + index * 3}</span>
-                    </div>
-                    <div className={styles.infoText}>
-                      Deadline:{" "}
-                      <span className={styles.fontMedium}>
-                        {new Date(
-                          Date.now() + (index + 7) * 24 * 60 * 60 * 1000
-                        ).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <Button
-                      className={styles.fullWidthBtn}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        openInviteModal(conf.id);
-                      }}
-                    >
-                      Send Invitation to Reviewers
-                    </Button>
-                    <div className={styles.twoColGrid}>
-                      <Button
-                        className={styles.fullWidth}
-                        variant="secondary"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setAssignModalConferenceId(conf.id);
-                        }}
-                      >
-                        Assign Reviewers
-                      </Button>
-                      <Button
-                        className={styles.fullWidth}
-                        variant="secondary"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setShowAssignmentsConferenceId(conf.id);
-                        }}
-                      >
-                        Show Assignments
-                      </Button>
-                    </div>
-                  </div>
-                )}
-                <div className={styles.cardFooter}>
-                  <Button
-                    variant="secondary"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setViewSubmissionsConferenceId(conf.id);
-                    }}
-                  >
-                    View Submissions
-                  </Button>
-                </div>
-              </Card>
-            ))}
+  <Card
+    key={conf.id}
+    className={styles.card}
+  >
+    <div className={styles.confTitle}>{conf.title}</div>
+    <div className={styles.researchArea}>{conf.researchArea}</div>
+
+    <div className={styles.cardFooter}>
+      <Button
+        variant="secondary"
+        className={styles.btnViewSubmissions}
+        onClick={(e) => {
+          e.stopPropagation();
+          setViewSubmissionsConferenceId(conf.id);
+        }}
+      >
+        View Submissions
+      </Button>
+      <Button
+        className={styles.btnMore}
+        onClick={(e) => {
+          e.stopPropagation();
+          setExpandedConferenceId((prev) =>
+            prev === conf.id ? null : conf.id
+          );
+        }}
+      >
+        {expandedConferenceId === conf.id ? "Less ▲" : "More ▼"}
+      </Button>
+    </div>
+
+    {expandedConferenceId === conf.id && (
+      <div className={styles.expandedPanel}>
+        <Button
+          className={styles.btnInvite}
+          onClick={(e) => {
+            e.stopPropagation();
+            openInviteModal(conf.id);
+          }}
+        >
+          ✉ Invite Reviewers
+        </Button>
+        <Button
+          className={styles.btnAssign}
+          onClick={(e) => {
+            e.stopPropagation();
+            setAssignModalConferenceId(conf.id);
+          }}
+        >
+          👤 Assign Reviewers
+        </Button>
+        <Button
+          className={styles.btnShowAssign}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowAssignmentsConferenceId(conf.id);
+          }}
+        >
+          📋 Show Assignments
+        </Button>
+      </div>
+    )}
+  </Card>
+))}
           </div>
         )}
       </section>

@@ -1,19 +1,24 @@
 "use client";
-
 import AppShell from "@/components/layout/AppShell";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import { useState } from "react";
-import { submitReview } from "@/lib/api";
-import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { submitReview, getPaperDetail, type PaperDetail } from "@/lib/api";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { API_BASE_URL } from "@/lib/api";
 import styles from "./page.module.css";
+
+const SUBMISSION_PATH = "/api/submission";
 
 export default function ReviewSubmissionPage() {
   const params = useParams<{ assignmentId: string }>();
   const assignmentId = params.assignmentId;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const paperId = searchParams.get("paperId") ?? "";
 
+  const [paper, setPaper] = useState<PaperDetail | null>(null);
   const [form, setForm] = useState({
     score: 8,
     confidence: "HIGH",
@@ -23,6 +28,12 @@ export default function ReviewSubmissionPage() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (paperId) {
+      getPaperDetail(paperId).then(setPaper).catch(console.error);
+    }
+  }, [paperId]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,6 +73,24 @@ export default function ReviewSubmissionPage() {
   return (
     <AppShell>
       <h1 className={styles.pageTitle}>Submit review</h1>
+
+      {paper && (
+        <Card className={styles.paperCard}>
+          <h2 className={styles.paperTitle}>{paper.title}</h2>
+          {paper.abstractText && (
+            <p className={styles.abstract}>{paper.abstractText}</p>
+          )}
+          <a
+            href={`${API_BASE_URL}${SUBMISSION_PATH}/papers/${paper.id}/file`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.pdfLink}
+          >
+            📄 View PDF
+          </a>
+        </Card>
+      )}
+
       <Card className={styles.card}>
         <form className={styles.form} onSubmit={handleSubmit}>
           <Input
@@ -102,9 +131,7 @@ export default function ReviewSubmissionPage() {
               onChange={(e) => setForm({ ...form, comments: e.target.value })}
             />
           </label>
-          {error && (
-            <p className={styles.errorText}>{error}</p>
-          )}
+          {error && <p className={styles.errorText}>{error}</p>}
           <Button type="submit" disabled={loading}>
             {loading ? "Submitting…" : "Submit review"}
           </Button>

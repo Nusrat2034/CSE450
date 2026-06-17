@@ -2,6 +2,8 @@ package com.paperflow.cms.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -45,6 +47,10 @@ public class Conference {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "chair_id", nullable = false)
     private User chair;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "submission_type", length = 32)
+    private SubmissionType submissionType = SubmissionType.DOUBLE_BLIND;
 
     public Conference() {
     }
@@ -99,6 +105,14 @@ public class Conference {
 
     public void setVenue(String venue) {
         this.venue = venue;
+    }
+
+    public SubmissionType getSubmissionType() {
+        return submissionType;
+    }
+
+    public void setSubmissionType(SubmissionType submissionType) {
+        this.submissionType = submissionType;
     }
 
     public String getStatus() {

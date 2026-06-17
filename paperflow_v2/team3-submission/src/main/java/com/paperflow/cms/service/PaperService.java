@@ -60,6 +60,23 @@ public class PaperService {
         }
     }
 
+    private String extractAbstractFromPdf(MultipartFile file) {
+        try {
+            org.apache.pdfbox.pdmodel.PDDocument doc = 
+                org.apache.pdfbox.Loader.loadPDF(file.getBytes());
+            String text = new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+            doc.close();
+
+            int start = text.toLowerCase().indexOf("abstract");
+            if (start == -1) return "";
+            int end = text.toLowerCase().indexOf("introduction", start);
+            if (end == -1) end = Math.min(start + 1500, text.length());
+            return text.substring(start + 8, end).trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     public Paper uploadPaper(String conferenceId,
                              String userId,
                              String title,
@@ -75,6 +92,10 @@ public class PaperService {
 
         String filePath = saveFile(file);
 
+        if (abstractText == null || abstractText.isBlank()) {
+            abstractText = extractAbstractFromPdf(file);
+        }
+
         Paper paper = new Paper();
         paper.setConference(conf);
         paper.setTitle(title);
@@ -89,5 +110,31 @@ public class PaperService {
         }
 
         return paperRepository.save(paper);
+    }
+
+    public Paper updatePaper(String paperID , String title , String abstractText , String researchArea){
+        Paper paper = paperRepository.findById(paperID)
+            .orElseThrow(() -> new RuntimeException("Paper not found"));
+
+        if(paper.getStatus() == PaperStatus.UNDER_REVIEW || paper.getStatus() == PaperStatus.ACCEPTED || paper.getStatus() == PaperStatus.REJECTED){
+            throw new RuntimeException("Cannot update paper under review or accepted or rejected");
+        }
+
+        if ( title != null && !title.isBlank()) {
+            paper.setTitle(title);
+        }
+        if ( abstractText != null && !abstractText.isBlank()) {
+            paper.setAbstractText(abstractText);
+        }
+        if ( researchArea != null && !researchArea.isBlank()) {
+            paper.setResearchArea(researchArea);
+        }       
+
+        return paperRepository.save(paper);
+    }
+
+    public Paper getPaperById(String paperId) {
+        return paperRepository.findById(paperId)
+            .orElseThrow(() -> new IllegalArgumentException("Paper not found"));
     }
 }
