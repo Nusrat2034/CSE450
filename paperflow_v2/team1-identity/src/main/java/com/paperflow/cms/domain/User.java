@@ -21,8 +21,9 @@ import java.util.UUID;
 public class User {
 
     @Id
-    @Column(name = "id", nullable = false, updatable = false, length = 36)
-    private String id = UUID.randomUUID().toString();
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false, columnDefinition = "uuid")
+    private UUID id;
 
     @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
@@ -40,7 +41,10 @@ public class User {
     private String country;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    @CollectionTable(
+        name = "user_role_assignments",
+        joinColumns = @JoinColumn(name = "user_id", columnDefinition = "uuid")
+    )
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
     private Set<UserRole> roles = new HashSet<>();
@@ -51,8 +55,12 @@ public class User {
     public User() {
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     public String getEmail() {

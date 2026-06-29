@@ -4,11 +4,12 @@ export const API_BASE_URL =
 /**
  * Maps frontend paths to backend service endpoints via API Gateway (Next.js rewrites)
  */
-const IDENTITY_PATH = "/api/identity";
-const CONFERENCE_PATH = "/api/conference";
-const SUBMISSION_PATH = "/api/submission";
-const REVIEW_PATH = "/api/review";
+const IDENTITY_PATH = "/api/identity/paperflow/v1";
+const CONFERENCE_PATH = "/api/conference/paperflow/v1";
+const SUBMISSION_PATH = "/api/submission/paperflow/v1";
+const REVIEW_PATH = "/api/review/paperflow/v1";
 const WORKFLOW_PATH = "/api/workflow";
+const COPYCHECK_PATH = "/api/copycheck";
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${path}`;
@@ -375,8 +376,73 @@ export interface ConferenceSubmissionsResponse {
 
 export function getConferenceSubmissions(conferenceId: string) {
   return request<ConferenceSubmissionsResponse>(
-    `${CONFERENCE_PATH}/conferences/${encodeURIComponent(conferenceId)}/submissions`
+    `${REVIEW_PATH}/conferences/${encodeURIComponent(conferenceId)}/submissions`
   );
+}
+
+// Copy Check
+
+export interface CheckResult {
+  paperId: string;
+  copyCheckerStatus: string | null;
+  selfReferralStatus: string | null;
+  linkToCopyCheckerReport: string | null;
+}
+
+export interface BulkCheckResponse {
+  results: CheckResult[];
+}
+
+export function getCopyCheckResult(paperId: string) {
+  return request<CheckResult>(`${COPYCHECK_PATH}/paperflow/v1/checks/${encodeURIComponent(paperId)}`);
+}
+
+export function runCopyCheck(paperId: string) {
+  return request<CheckResult>(`${COPYCHECK_PATH}/paperflow/v1/checks/${encodeURIComponent(paperId)}/run`, {
+    method: "POST"
+  });
+}
+
+export function getCopyChecksByConference(conferenceId: string) {
+  return request<BulkCheckResponse>(`${COPYCHECK_PATH}/paperflow/v1/checks/conference/${encodeURIComponent(conferenceId)}`);
+}
+
+// Paper Versions
+
+export interface PaperVersion {
+  contentId: string;
+  version: number;
+  fileUrl: string;
+  uploadedAt: string;
+}
+
+export interface PaperVersionsResponse {
+  paperId: string;
+  versions: PaperVersion[];
+}
+
+export function getPaperVersions(paperId: string) {
+  return request<PaperVersionsResponse>(`${SUBMISSION_PATH}/papers/${encodeURIComponent(paperId)}/versions`);
+}
+
+// Conference Invitations
+
+export interface InvitationSummary {
+  id: string;
+  email: string;
+  role: string;
+  status: string;
+}
+
+export function getConferenceInvitations(conferenceId: string) {
+  return request<InvitationSummary[]>(`${CONFERENCE_PATH}/conferences/${encodeURIComponent(conferenceId)}/invitations`);
+}
+
+export function respondToInvitation(conferenceId: string, invitationId: string, response: "ACCEPTED" | "DECLINED") {
+  return request<{ id: string; status: string }>(`${CONFERENCE_PATH}/conferences/${encodeURIComponent(conferenceId)}/invitations/${encodeURIComponent(invitationId)}/respond`, {
+    method: "POST",
+    body: JSON.stringify({ response })
+  });
 }
 
 export function getReviewerDashboard(userId: string) {

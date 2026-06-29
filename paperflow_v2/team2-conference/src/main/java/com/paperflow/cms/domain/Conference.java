@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -17,8 +19,9 @@ import java.util.UUID;
 public class Conference {
 
     @Id
-    @Column(name = "id", nullable = false, updatable = false, length = 36)
-    private String id = UUID.randomUUID().toString();
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false, columnDefinition = "uuid")
+    private UUID id;
 
     @Column(name = "title", nullable = false, length = 255)
     private String title;
@@ -45,7 +48,7 @@ public class Conference {
     private OffsetDateTime submissionDeadline;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "chair_id", nullable = false)
+    @JoinColumn(name = "chair_id", nullable = false, columnDefinition = "uuid")
     private User chair;
 
     @Enumerated(EnumType.STRING)
@@ -55,7 +58,7 @@ public class Conference {
     public Conference() {
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
     }
 

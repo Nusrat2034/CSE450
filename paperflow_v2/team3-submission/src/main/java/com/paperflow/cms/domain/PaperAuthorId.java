@@ -1,36 +1,41 @@
 package com.paperflow.cms.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
 @Embeddable
 public class PaperAuthorId implements Serializable {
 
-    private String paperId;
-    private String userId;
+    @Column(columnDefinition = "uuid")
+    private UUID paperId;
+
+    @Column(columnDefinition = "uuid")
+    private UUID userId;
 
     public PaperAuthorId() {
     }
 
-    public PaperAuthorId(String paperId, String userId) {
+    public PaperAuthorId(UUID paperId, UUID userId) {
         this.paperId = paperId;
         this.userId = userId;
     }
 
-    public String getPaperId() {
+    public UUID getPaperId() {
         return paperId;
     }
 
-    public void setPaperId(String paperId) {
+    public void setPaperId(UUID paperId) {
         this.paperId = paperId;
     }
 
-    public String getUserId() {
+    public UUID getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(UUID userId) {
         this.userId = userId;
     }
 
@@ -47,4 +52,3 @@ public class PaperAuthorId implements Serializable {
         return Objects.hash(paperId, userId);
     }
 }
-

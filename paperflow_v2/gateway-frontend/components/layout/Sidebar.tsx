@@ -9,6 +9,7 @@ const links = [
   { href: "/conferences", label: "Conferences" },
   { href: "/conferences/new", label: "Create Conference" },
   { href: "/reviewer", label: "Reviewer Dashboard" },
+  { href: "/checks", label: "Copy Check" },
   { href: "/profile", label: "My Profile" }
 ];
 

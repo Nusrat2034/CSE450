@@ -7,6 +7,7 @@ const nextConfig = {
     { source: '/api/submission/:path*', destination: 'http://localhost:8083/:path*' },
     { source: '/api/review/:path*', destination: 'http://localhost:8084/:path*' },
     { source: '/api/workflow/:path*', destination: 'http://localhost:8001/:path*' },
+    { source: '/api/copycheck/:path*', destination: 'http://localhost:8085/:path*' },
   ]
 };
 
