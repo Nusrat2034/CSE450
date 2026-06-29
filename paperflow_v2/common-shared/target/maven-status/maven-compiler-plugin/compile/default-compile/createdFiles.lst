@@ -1,0 +1,10 @@
+com/paperflow/common/messaging/ConferenceDeletedEvent.class
+com/paperflow/common/messaging/PaperSubmittedEvent.class
+com/paperflow/common/messaging/ConferenceDeleteRequestedEvent.class
+com/paperflow/common/messaging/PaperDeleteRequestedEvent.class
+com/paperflow/common/messaging/UserDeletedEvent.class
+com/paperflow/common/messaging/UserUpdatedEvent.class
+com/paperflow/common/messaging/UserDeleteRequestedEvent.class
+com/paperflow/common/messaging/ReviewSubmittedEvent.class
+com/paperflow/common/messaging/UserCreatedEvent.class
+com/paperflow/common/messaging/PaperDeletedEvent.class

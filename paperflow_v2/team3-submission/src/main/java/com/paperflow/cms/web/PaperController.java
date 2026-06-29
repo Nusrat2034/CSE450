@@ -5,6 +5,7 @@ import com.paperflow.cms.service.PaperService;
 import com.paperflow.cms.web.dto.PaperDtos;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/paperflow/v1")
@@ -26,10 +28,16 @@ public class PaperController {
         this.paperService = paperService;
     }
 
+    @DeleteMapping("/papers/{paperId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID paperId) {
+        paperService.deletePaper(paperId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/papers")
     public ResponseEntity<PaperDtos.SubmitPaperResponse> submit(
-        @RequestParam("conferenceId") String conferenceId,
-        @RequestParam("userId") String userId,
+        @RequestParam("conferenceId") UUID conferenceId,
+        @RequestParam("userId") UUID userId,
         @RequestParam("title") String title,
         @RequestParam(value = "abstractText", required = false) String abstractText,
         @RequestParam("researchArea") String researchArea,
@@ -41,8 +49,8 @@ public class PaperController {
 
     @GetMapping("/papers")
     public ResponseEntity<PaperDtos.ListPapersResponse> list(
-        @RequestParam(name = "conferenceId", required = false) String conferenceId,
-        @RequestParam(name = "userId", required = false) String userId
+        @RequestParam(name = "conferenceId", required = false) UUID conferenceId,
+        @RequestParam(name = "userId", required = false) UUID userId
     ) {
         List<Paper> papers;
         if (conferenceId != null) {
@@ -67,7 +75,7 @@ public class PaperController {
 
     @PatchMapping("/papers/{paperId}")
     public ResponseEntity<PaperDtos.SubmitPaperResponse> updatePaper(
-        @PathVariable String paperId,
+        @PathVariable UUID paperId,
         @RequestParam(required = false) String title,
         @RequestParam(required = false) String abstractText,
         @RequestParam(required = false) String researchArea
@@ -83,7 +91,7 @@ public class PaperController {
 
     @GetMapping("/papers/{paperId}")
     public ResponseEntity<PaperDtos.PaperDetailResponse> getPaper(
-        @PathVariable String paperId
+        @PathVariable UUID paperId
     ) {
         Paper paper = paperService.getPaperById(paperId);
         return ResponseEntity.ok(new PaperDtos.PaperDetailResponse(
@@ -96,9 +104,38 @@ public class PaperController {
         ));
     }
 
+    @PostMapping("/papers/{paperId}/versions")
+    public ResponseEntity<PaperDtos.PaperVersionResponse> addVersion(
+        @PathVariable UUID paperId,
+        @RequestParam String fileUrl
+    ) {
+        com.paperflow.cms.domain.PaperContent content = paperService.addPaperVersion(paperId, fileUrl);
+        return ResponseEntity.ok(new PaperDtos.PaperVersionResponse(
+            content.getId(),
+            content.getVersion(),
+            content.getFileUrl(),
+            content.getUploadedAt().toString()
+        ));
+    }
+
+    @GetMapping("/papers/{paperId}/versions")
+    public ResponseEntity<PaperDtos.PaperVersionsListResponse> listVersions(
+        @PathVariable UUID paperId
+    ) {
+        List<PaperDtos.PaperVersionResponse> versions = paperService.getPaperVersions(paperId).stream()
+            .map(c -> new PaperDtos.PaperVersionResponse(
+                c.getId(),
+                c.getVersion(),
+                c.getFileUrl(),
+                c.getUploadedAt().toString()
+            ))
+            .toList();
+        return ResponseEntity.ok(new PaperDtos.PaperVersionsListResponse(paperId, versions));
+    }
+
     @GetMapping("/papers/{paperId}/file")
     public ResponseEntity<org.springframework.core.io.Resource> downloadPaper(
-        @PathVariable String paperId
+        @PathVariable UUID paperId
     ) throws java.io.IOException {
         Paper paper = paperService.getPaperById(paperId);
         java.nio.file.Path path = java.nio.file.Path.of(paper.getFilePath());

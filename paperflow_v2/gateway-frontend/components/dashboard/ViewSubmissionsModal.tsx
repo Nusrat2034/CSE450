@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import {
   getConferenceSubmissions,
+  getCopyChecksByConference,
   type ConferenceSubmissionsResponse,
+  type CheckResult,
 } from "@/lib/api";
 import styles from "./ViewSubmissionsModal.module.css";
 
@@ -31,14 +33,25 @@ const STATUS_CLASS: Record<string, string> = {
 
 export default function ViewSubmissionsModal({ conferenceId, onClose }: Props) {
   const [data, setData] = useState<ConferenceSubmissionsResponse | null>(null);
+  const [checkMap, setCheckMap] = useState<Record<string, CheckResult>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     setLoading(true);
     setError("");
-    getConferenceSubmissions(conferenceId)
-      .then(setData)
+    Promise.all([
+      getConferenceSubmissions(conferenceId),
+      getCopyChecksByConference(conferenceId).catch(() => ({ results: [] })),
+    ])
+      .then(([submissionsData, checkData]) => {
+        setData(submissionsData);
+        const map: Record<string, CheckResult> = {};
+        (checkData.results ?? []).forEach((r) => {
+          map[r.paperId] = r;
+        });
+        setCheckMap(map);
+      })
       .catch(() => setError("Unable to load submissions."))
       .finally(() => setLoading(false));
   }, [conferenceId]);
@@ -81,6 +94,7 @@ export default function ViewSubmissionsModal({ conferenceId, onClose }: Props) {
                   <th className={styles.th}>Status</th>
                   <th className={styles.thCenter}>Reviews</th>
                   <th className={styles.thCenter}>Avg Score</th>
+                  <th className={styles.th}>Copy Check</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,6 +118,11 @@ export default function ViewSubmissionsModal({ conferenceId, onClose }: Props) {
                         <span className={styles.muted}>—</span>
                       ) : (
                         paper.averageScore.toFixed(1)
+                      )}
+                    </td>
+                    <td className={styles.td}>
+                      {checkMap[paper.paperId]?.copyCheckerStatus ?? (
+                        <span className={styles.muted}>—</span>
                       )}
                     </td>
                   </tr>

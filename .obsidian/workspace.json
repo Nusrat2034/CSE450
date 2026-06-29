@@ -1,0 +1,201 @@
+{
+  "main": {
+    "id": "a83bbba030dd0234",
+    "type": "split",
+    "children": [
+      {
+        "id": "87e6800bedf00fea",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b967f786189a814e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "paperflow_schema_corrected.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "paperflow_schema_corrected"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "0900706845a1c86e",
+    "type": "split",
+    "children": [
+      {
+        "id": "1cc344b642e5a4f2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9459af5d33a892e5",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "bc665bbc7bafa3f7",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "df341c0deef99fb1",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "93880209680b2bf7",
+    "type": "split",
+    "children": [
+      {
+        "id": "106ab4f57efa6f61",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e40f0b1d5f62f4aa",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "paperflow_schema_gemini.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for paperflow_schema_gemini"
+            }
+          },
+          {
+            "id": "1a3a2708658b2714",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "paperflow_schema_gemini.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from paperflow_schema_gemini"
+            }
+          },
+          {
+            "id": "0410a89c67ad8a35",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "673ef1501291daf5",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "19d276e63894aef7",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "paperflow_schema_gemini.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of paperflow_schema_gemini"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "b967f786189a814e",
+  "lastOpenFiles": [
+    "paperflow_seed.sql",
+    "paperflow_seed.sql.tmp.72690.168af23d9479",
+    "paperflow_v2/team5-copycheck/sedUSzy3i",
+    "paperflow_v2/team2-conference/sedTTLRgk",
+    "paperflow_v2/gateway-frontend/lib/api.ts.tmp.16484.b8cf07363585",
+    "paperflow_v2/team4-review-workflow/review-service/target/classes/com/paperflow/review/ReviewApplication.class",
+    "paperflow_v2/team4-review-workflow/review-service/target/classes/com/paperflow/cms/domain/PaperAuthorLocal.class",
+    "paperflow_v2/team4-review-workflow/review-service/target/classes/com/paperflow/cms/repository/PaperAuthorLocalRepository.class",
+    "paperflow_v2/team4-review-workflow/review-service/target/classes/com/paperflow/review/events/consumers/PaperSubmittedConsumer.class",
+    "paperflow_v2/team4-review-workflow/review-service/target/classes/com/paperflow/cms/messaging/RabbitMQConfig.class",
+    "paperflow_v2/team4-review-workflow/review-service/target/classes/com/paperflow/cms/domain/ConflictOfInterest.class",
+    "paperflow_schema_corrected.md"
+  ]
+}

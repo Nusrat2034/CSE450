@@ -5,10 +5,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -17,15 +20,16 @@ import java.util.UUID;
 public class Paper {
 
     @Id
-    @Column(name = "id", nullable = false, updatable = false, length = 36)
-    private String id = UUID.randomUUID().toString();
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false, columnDefinition = "uuid")
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "conference_id", nullable = false)
+    @JoinColumn(name = "conference_id", nullable = false, columnDefinition = "uuid")
     private Conference conference;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "created_by", nullable = false)
+    @JoinColumn(name = "created_by", nullable = false, columnDefinition = "uuid")
     private User createdBy;
 
     @Column(name = "title", nullable = false, length = 512)
@@ -34,7 +38,7 @@ public class Paper {
     @Column(name = "abstract", length = 4000)
     private String abstractText;
 
-    @Column(name = "researchArea", length = 255)
+    @Column(name = "research_area", length = 255)
     private String researchArea;
 
     @Enumerated(EnumType.STRING)
@@ -44,22 +48,17 @@ public class Paper {
     @Column(name = "file_url", length = 1024)
     private String fileUrl;
 
-    @Column(name = "created_at", nullable = false)
+    // Not in the canonical schema; kept as transient so existing callers still see a value.
+    @Transient
     private Instant createdAt = Instant.now();
 
-@Column(name = "file_path", length = 1024)
+    @Column(name = "file_path", length = 1024)
     private String filePath;
 
-    public String getFilePath() {
-        return filePath;
-    }
-    public void setFilePath(String filePath) {
-        this.filePath = filePath;
-    }
     public Paper() {
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -127,11 +126,11 @@ public class Paper {
         this.createdAt = createdAt;
     }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-@JoinColumn(name = "author_id", nullable = true)
-private com.paperflow.cms.domain.User author;
+    public String getFilePath() {
+        return filePath;
+    }
 
-public com.paperflow.cms.domain.User getAuthor() { return author; }
-public void setAuthor(com.paperflow.cms.domain.User author) { this.author = author; }
+    public void setFilePath(String filePath) {
+        this.filePath = filePath;
+    }
 }
-
