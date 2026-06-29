@@ -1,509 +1,162 @@
-# Paperflow 
+# Paperflow v2 — LLM Brief
 
-A conference management system that covers the full lifecycle of an academic paper — from submission through peer review to a final decision.
-
-**Stack**
-
-| Layer    | Technology            |
-| -------- | --------------------- |
-| Frontend | Next.js  , TypeScript |
-| Core API | Spring Boot , Java 21 |
-| Workflow | FastAPI , Pydantic    |
-| Database | PostgreSQL            |
+> **You are a coding agent landing in this repo.** Read this file end-to-end before touching anything. It is the single source of truth for what this project is, how it is laid out, and the rules that keep it consistent. When in doubt, prefer the file over your priors.
 
 ---
 
-## Table of Contents
+## 1. What this project is
 
-1. [Project Structure](#1-project-structure)
-2. [System Architecture](#2-system-architecture)
-3. [Prerequisites](#3-prerequisites)
-4. [Database Setup](#4-database-setup)
-5. [Backend — Spring Boot](#5-backend--spring-boot)
-6. [Backend — FastAPI](#6-backend--fastapi)
-7. [Frontend — Next.js](#7-frontend--nextjs)
-8. [Running Everything](#8-running-everything)
-9. [Loading Dummy Data](#9-loading-dummy-data)
-10. [API Reference](#10-api-reference)
+Paperflow is an academic conference management system. End users sign up, chair conferences, submit papers, get assigned as reviewers, write reviews, and watch a paper's status change as the workflow unfolds. The product surface is one Next.js web app; everything behind it is a small fleet of Spring Boot services that talk to each other over RabbitMQ.
 
----
+The user-visible flow:
 
-## 1. Project Structure
-
-To regenerate this tree from the project root:
-
-```bash
-tree -I "node_modules|.next|target|__pycache__|.venv|.venv312|*.class|*.pyc|dist|.vscode|.idea|*.iml|tsconfig.tsbuildinfo|next-env.d.ts"
-```
-
-```
-paperflow/
-├── backend-spring/
-│   ├── pom.xml
-│   └── src/
-│       └── main/
-│           ├── java/
-│           │   └── com/
-│           │       └── paperflow/
-│           │           └── cms/
-│           │               ├── CmsApplication.java
-│           │               ├── config/
-│           │               │   ├── BackendConfig.java
-│           │               │   └── CorsConfig.java
-│           │               ├── domain/
-│           │               │   ├── Assignment.java
-│           │               │   ├── AssignmentStatus.java
-│           │               │   ├── ConferenceInvitation.java
-│           │               │   ├── Conference.java
-│           │               │   ├── ConflictOfInterest.java
-│           │               │   ├── DecisionRecommendation.java
-│           │               │   ├── Notification.java
-│           │               │   ├── NotificationType.java
-│           │               │   ├── PaperAuthorId.java
-│           │               │   ├── PaperAuthor.java
-│           │               │   ├── Paper.java
-│           │               │   ├── PaperStatus.java
-│           │               │   ├── Review.java
-│           │               │   ├── User.java
-│           │               │   ├── UserRole.java
-│           │               │   └── VerificationToken.java
-│           │               ├── repository/
-│           │               │   ├── AssignmentRepository.java
-│           │               │   ├── ConferenceInvitationRepository.java
-│           │               │   ├── ConferenceRepository.java
-│           │               │   ├── PaperRepository.java
-│           │               │   ├── ReviewRepository.java
-│           │               │   └── UserRepository.java
-│           │               ├── service/
-│           │               │   ├── AssignmentService.java
-│           │               │   ├── AuthService.java
-│           │               │   ├── ConferenceService.java
-│           │               │   ├── PaperService.java
-│           │               │   └── WorkflowClient.java
-│           │               └── web/
-│           │                   ├── AuthController.java
-│           │                   ├── ConferenceController.java
-│           │                   ├── GlobalExceptionHandler.java
-│           │                   ├── PaperController.java
-│           │                   ├── ReviewController.java
-│           │                   └── dto/
-│           │                       ├── AuthDtos.java
-│           │                       ├── ConferenceDtos.java
-│           │                       ├── PaperDtos.java
-│           │                       ├── ReviewDtos.java
-│           │                       └── ReviewerAssignmentDtos.java
-│           └── resources/
-│               └── application.yml
-├── docs/
-│   ├── api_documentation.md
-│   ├── data_pipeline.md
-│   ├── inception_report.md
-│   └── spec.md
-├── frontend/
-│   ├── app/
-│   │   ├── auth/
-│   │   │   ├── login/
-│   │   │   │   └── page.tsx
-│   │   │   └── signup/
-│   │   │       └── page.tsx
-│   │   ├── conferences/
-│   │   │   ├── [id]/
-│   │   │   │   └── submit/
-│   │   │   │       └── page.tsx
-│   │   │   ├── new/
-│   │   │   │   └── page.tsx
-│   │   │   └── page.tsx
-│   │   ├── reviewer/
-│   │   │   ├── assignments/
-│   │   │   │   └── [assignmentId]/
-│   │   │   │       └── page.tsx
-│   │   │   └── page.tsx
-│   │   ├── layout.tsx
-│   │   └── page.tsx
-│   ├── components/
-│   │   ├── dashboard/
-│   │   │   ├── AdminConferencesSection.tsx
-│   │   │   ├── AssignReviewersModal.tsx
-│   │   │   ├── ReviewerDashboard.tsx
-│   │   │   └── ShowAssignmentsModal.tsx
-│   │   ├── layout/
-│   │   │   ├── AppShell.tsx
-│   │   │   ├── Sidebar.tsx
-│   │   │   └── Topbar.tsx
-│   │   └── ui/
-│   │       ├── Button.tsx
-│   │       ├── Card.tsx
-│   │       ├── Input.tsx
-│   │       └── ResultCard.tsx
-│   ├── lib/
-│   │   ├── api.ts
-│   │   └── mockAssignmentStore.ts
-│   ├── next.config.mjs
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── postcss.config.mjs
-│   ├── styles/
-│   │   └── globals.css
-│   ├── tailwind.config.ts
-│   └── tsconfig.json
-├── workflow-fastapi/
-│   ├── main.py
-│   └── requirements.txt
-├── dummydata.sql
-└── README.md
-
-35 directories, 81 files
-```
+1. A user registers (team1) and is replicated as a read-only row into every other service.
+2. A chair creates a conference (team2) and invites reviewers.
+3. An author submits a paper to a conference (team3) — the conference is verified via the local replica; PDF is stored on disk.
+4. The chair assigns reviewers (team4); reviewers submit scores/recommendations.
+5. Aggregated reviews decide the paper's final status; everything that touches the paper sees the change through propagated events.
 
 ---
 
-## 2. System Architecture
+## 2. Live architecture (this is the system you must reason about)
 
 ```
-Browser (localhost:3000)
-        │
-        │  HTTP / JSON
-        ▼
- ┌─────────────┐
- │  Next.js    │  All API calls go through lib/api.ts
- │  Frontend   │  NEXT_PUBLIC_API_BASE_URL → Spring Boot
- └──────┬──────┘
-        │
-        │  REST  /paperflow/v1/...
-        ▼
- ┌─────────────────────────────────┐
- │       Spring Boot (port 8080)   │
- │                                 │
- │  Controllers → Services → JPA   │
- │                   │             │
- │            WorkflowClient       │
- └─────────┬─────────┴─────────────┘
-           │                │
-           │ JDBC            │ HTTP POST
-           ▼                ▼
-    ┌────────────┐   ┌─────────────────────┐
-    │ PostgreSQL │   │ FastAPI (port 8001)  │
-    │ port 5432  │   │ /internal/workflow/ │
-    └────────────┘   └─────────────────────┘
+┌─────────────────────────────────────── Browser ───────────────────────────────────────┐
+│  Next.js gateway-frontend  http://localhost:3000                                       │
+│  next.config.mjs rewrites:  /api/identity/* → :8081  ·  /api/conference/* → :8082      │
+│                              /api/submission/* → :8083  ·  /api/review/* → :8084      │
+└────────────────────────┬───────────────────────────┬───────────────────────────────────┘
+                         │ REST                       │ REST
+   ┌─────────────────────▼──┐  ┌──────────────────────▼──┐  ┌──────────────────────┐  ┌──────────────────────┐
+   │ team1-identity  :8081  │  │ team2-conference :8082  │  │ team3-submission     │  │ team4-review-workflow│
+   │ DB paperflow_identity  │  │ DB paperflow_conference │  │ :8083  paperflow_…   │  │ :8084  paperflow_…   │
+   │ SoT: users, auth       │  │ SoT: conferences, invs  │  │ SoT: papers          │  │ SoT: assignments,    │
+   └──────────┬─────────────┘  └──────────┬──────────────┘  └──────────┬───────────┘  │      reviews         │
+              │                            │                            │              └──────────┬───────────┘
+              │   AMQP (RabbitMQ :5672)    │                            │                         │
+              ▼                            ▼                            ▼                         ▼
+       identity.exchange         conference.exchange           submission.exchange         review.exchange
+       (user.*, user.delete.requested → SoT consumes; user.created/updated/deleted → replicas)
 ```
 
-**Data flow for a review submission:**
+There is **one source of truth (SoT) per aggregate**:
 
-1. Reviewer submits form → `POST /paperflow/v1/reviews`
-2. Spring saves `Review`, marks `Assignment` as `REVIEW_SUBMITTED`
-3. Spring calls FastAPI `POST /internal/workflow/reviews/submit`
-4. FastAPI returns `suggestedStatus` (ACCEPTED / REJECTED / REVISION_REQUIRED)
-5. Spring updates `Paper.status` in PostgreSQL
-6. Frontend reflects new status on next load
+| Aggregate    | SoT service           | Read-only replicas in                          |
+| ------------ | --------------------- | ---------------------------------------------- |
+| `users`      | team1-identity        | `users_local` in team2, team3, team4           |
+| `conferences`| team2-conference      | `conferences_local` in team3, team4            |
+| `user_roles` | team2-conference      | replicated into team4 (per-conference role + token; PC chair / reviewer / author within a given conference). Role mutations originate at team2 and propagate; downstream services must not write `user_roles` directly. |
+| `papers`     | team3-submission      | `papers_local` in team4                        |
+
+Note the split on user state: **team1 owns identity** (email, password, full name, affiliation) — the answer to "who is this person?". **team2 owns membership** — the answer to "what role does this person hold in this conference?". A reviewer flip from `REVIEWER` to `PC_CHAIR` is a team2 change that propagates to team4 via the conference exchange, not a team1 change.
+
+Replicas **never write through to the SoT directly**. They either consume broadcast events (`user.created`, `conference.deleted`, `paper.deleted`, …) or, when they want to mutate an aggregate they don't own, they publish a `*.delete.requested` event toward the SoT; the SoT performs the change and broadcasts the resulting `*.deleted` event back. This is the **deletion contract** — preserve it.
 
 ---
 
-## 3. Prerequisites
+## 3. Repo layout that matters
 
-| Tool          | Minimum version | Check                    |
-|---------------|-----------------|--------------------------|
-| Java (JDK)    | 21              | `java -version`          |
-| Maven         | 3.9+            | `mvn -version`           |
-| Python        | 3.12+           | `python --version`       |
-| Node.js       | 18+             | `node -v`                |
-| npm           | 9+              | `npm -v`                 |
-| PostgreSQL    | 15+             | `psql --version`         |
+```
+paperflow_v2/
+├── common-shared/                       Maven jar — every event DTO lives here.
+│   └── src/main/java/com/paperflow/common/messaging/
+│       ├── UserCreatedEvent.java                   (UUID + email + fullName + affiliation)
+│       ├── UserUpdatedEvent.java                   (same shape as Created)
+│       ├── UserDeletedEvent.java                   (UUID only)
+│       ├── UserDeleteRequestedEvent.java           (replica → identity SoT)
+│       ├── ConferenceDeletedEvent.java             (SoT → replicas)
+│       ├── ConferenceDeleteRequestedEvent.java     (replica → conference SoT)
+│       ├── PaperSubmittedEvent.java                (UUIDs, never Strings)
+│       ├── PaperDeletedEvent.java                  (SoT → replicas)
+│       ├── PaperDeleteRequestedEvent.java          (replica → submission SoT)
+│       └── ReviewSubmittedEvent.java
+│
+├── team1-identity/        Spring Boot, port 8081.   AuthService + UserCreatedProducer + UserLifecycleProducer.
+├── team2-conference/      Spring Boot, port 8082.   ConferenceService + ConferenceLifecycleProducer + UserDeleteRequestedProducer.
+│                          Also SoT for `user_roles` (ConferenceUserRole entity, @Table("user_roles")) — chair/reviewer/author assignments live here, not in team1.
+├── team3-submission/      Spring Boot, port 8083.   PaperService + PaperSubmittedProducer + PaperLifecycleProducer + …RequestedProducers.
+├── team4-review-workflow/ Spring Boot, port 8084.   AssignmentService + ReviewSubmittedProducer.
+├── gateway-frontend/      Next.js 14 + TS + Tailwind.  Talks to services only via /api/<service>/* rewrites.
+└── run_all.py             Convenience launcher: mvn install common-shared, then mvn spring-boot:run for each service in its own terminal tab.
+```
 
-> **Note:** The Maven wrapper (`./mvnw`) is not included. Use the system `mvn` directly.
+Authoritative schema document: **`paperflow_schema_corrected.md`** at the repo root. If you change a table, change that file in the same commit.
+
+Seed data: **`paperflow_seed.sql`** at the repo root, targets `paperflow_identity` only. Passwords are bcrypt hashes of `password123`.
 
 ---
 
-## 4. Database Setup
+## 4. Conventions you must follow
 
-### 4.1 Install PostgreSQL
+### 4.1 Java / Spring Boot
 
-**Fedora / RHEL:**
-```bash
-sudo dnf install postgresql postgresql-server
-sudo postgresql-setup --initdb
-sudo systemctl enable --now postgresql
-```
+- Java 21+, Spring Boot 3.5, Hibernate 6, Maven (no wrapper).
+- All entity ids are `UUID` and columns use `columnDefinition = "uuid"`. Never introduce `String`-typed ids on the wire or in entities.
+- Replica tables are suffixed `_local` (`users_local`, `papers_local`, `conferences_local`, `paper_authors_local`). Their id is assigned **from the incoming event**, never auto-generated.
+- Spring profile defaults: every service uses `spring.jpa.hibernate.ddl-auto=update`. Don't switch to `create-drop` without flagging it — replicas would lose state on every restart.
+- Listener containers have `setDefaultRequeueRejected(false)` (see each `cms/messaging/RabbitMQConfig.java`). A poison message is dropped after one failure; do not re-enable infinite requeue.
+- Passwords are bcrypt-hashed via `BCryptPasswordEncoder` in `team1-identity/.../service/AuthService.java`. Never store plaintext or compare with `.equals`.
 
-**Ubuntu / Debian:**
-```bash
-sudo apt install postgresql postgresql-contrib
-sudo systemctl enable --now postgresql
-```
+### 4.2 Eventing
 
+- Events are JSON-serialized with `Jackson2JsonMessageConverter`; the `__TypeId__` header lets multi-handler listeners (`@RabbitHandler` on `@RabbitListener`-class) dispatch by payload type. Keep that pattern when adding consumers.
+- Exchanges (topic) and standard routing keys:
+  - `identity.exchange`: `user.created`, `user.updated`, `user.deleted`, `user.delete.requested`
+  - `conference.exchange`: `conference.deleted`, `conference.delete.requested`
+  - `submission.exchange`: `paper.submitted`, `paper.deleted`, `paper.delete.requested`
+  - `review.exchange`: `review.submitted`
+- Queue naming: `<service>.<topic>.sync` for read replication queues (`conference.user.sync`, `submission.paper.delete.requests`, etc.). Stay consistent when adding new ones.
 
-Inside the `psql` shell run:
+### 4.3 Replica reconciliation
 
-```sql
-CREATE USER paperflow WITH PASSWORD 'paperflow';
-CREATE DATABASE paperflow OWNER paperflow;
-GRANT ALL PRIVILEGES ON DATABASE paperflow TO paperflow;
-\q
-```
+When the replica's local UUID for a user diverges from the SoT's (typically after a re-seed), the consumers call **`UserReplicaReconciler.rekeyUser(...)`** instead of deleting the stale row. Each service has its own reconciler that:
 
----
+1. Native `UPDATE`s every dependent FK column from `staleId` to `canonicalId`.
+2. Then `UPDATE users_local SET id = canonicalId WHERE id = staleId`.
 
-### 4.3 Environment variables
+If you add a new table with a FK to `users_local.id` (or `conferences_local.id`, `papers_local.id`), **add it to the corresponding reconciler** in the same commit. Otherwise the next id drift will surface as a foreign-key constraint violation at runtime.
 
-Spring Boot reads these at startup. Defaults match the values above, so no export is needed for a local setup with default credentials.
+The team2 reconciler already re-points `user_roles.user_id` alongside `conferences.chair_id` and `conference_invitations.user_id`. If team4 grows a local replica of `user_roles` (the schema doc designs for this), the team4 reconciler must repoint it too.
 
-| Variable      | Default                                      | Description          |
-|---------------|----------------------------------------------|----------------------|
-| `DB_URL`      | `jdbc:postgresql://localhost:5432/paperflow` | JDBC connection URL  |
-| `DB_USER`     | `paperflow`                                  | PostgreSQL username  |
-| `DB_PASSWORD` | `paperflow`                                  | PostgreSQL password  |
+### 4.4 Frontend
 
-Override only if you use different credentials:
-
-```bash
-export DB_URL=jdbc:postgresql://myhost:5432/paperflow
-export DB_USER=myuser
-export DB_PASSWORD=mysecret
-```
-
-> `ddl-auto: update` is set in `application.yml`. Hibernate creates all tables automatically on first startup — **no manual schema migration needed**.
+- Next.js 14 App Router, TypeScript, Tailwind. Components live under `paperflow_v2/gateway-frontend/components/`, API helpers under `lib/api.ts`.
+- All fetches go through paths that start with `/api/<service>/…`. Never hard-code `http://localhost:808X`; the rewrite layer handles that.
 
 ---
 
-## 5. Backend — Spring Boot
+## 5. Required workflow for non-trivial changes
 
-**Directory:** `backend-spring/`
-
-### 5.1 Configuration
-
-All configuration lives in `src/main/resources/application.yml`. The relevant section:
-
-```yaml
-spring:
-  datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/paperflow}
-    username: ${DB_USER:paperflow}
-    password: ${DB_PASSWORD:paperflow}
-    driver-class-name: org.postgresql.Driver
-  jpa:
-    hibernate:
-      ddl-auto: update
-
-server:
-  port: 8080
-
-paperflow:
-  fastapi-base-url: ${FASTAPI_BASE_URL:http://localhost:8001}
-```
-
-### 5.2 Install dependencies
-
-```bash
-cd backend-spring
-mvn dependency:resolve
-```
-
-### 5.3 Run
-
-```bash
-cd backend-spring
-mvn spring-boot:run
-```
-
-With non-default credentials or a remote FastAPI:
-
-```bash
-DB_URL=jdbc:postgresql://localhost:5432/paperflow \
-DB_USER=paperflow \
-DB_PASSWORD=paperflow \
-FASTAPI_BASE_URL=http://localhost:8001 \
-mvn spring-boot:run
-```
-
-Spring Boot starts on **http://localhost:8080**.
-
-On the very first run Hibernate will log `CREATE TABLE ...` statements as it creates all tables. This is expected.
+1. **Read `paperflow_schema_corrected.md`** if your change touches data.
+2. **Locate the SoT.** If you're tempted to write to a `_local` table, you're probably wrong — emit/handle an event instead.
+3. **Update `common-shared`** if the event shape changes, then `mvn install` it so the four services pick up the new classes.
+4. **Update every consumer** that listens to the changed routing key. A new field on `UserCreatedEvent` means team2/3/4 consumers must all be touched.
+5. **Update the reconciler** if your change adds a FK to a replica table.
+6. **Update `paperflow_seed.sql`** if you add a column on `users` that the seed inserts into.
+7. **Update `how to setup.md`** if you introduce a new process, port, or external dependency.
+8. **Verify by running everything** — `paperflow_v2/run_all.py` boots all four services; the frontend at `:3000` is the end-to-end smoke test. See `how to setup.md` for the exact bring-up order.
 
 ---
 
-## 6. Backend — FastAPI
+## 6. Things to avoid
 
-**Directory:** `workflow-fastapi/`
-
-This is a lightweight helper that Spring Boot calls internally when a reviewer submits a review. It has no direct contact with the database or the frontend.But to perfom LLM 
-operations we need it . 
-
-### 6.1 Create a virtual environment
-
-```bash
-cd workflow-fastapi
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-```
-
-### 6.2 Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-`requirements.txt` contains:
-```
-fastapi>=0.110.0
-uvicorn[standard]>=0.29.0
-pydantic>=2.0.0
-```
-
-### 6.3 Run
-
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8001 --reload
-```
-
-FastAPI starts on **http://localhost:8001**.
-
-Interactive API docs are available at `http://localhost:8001/docs`.
+- Adding a second `UserCreatedConsumer` (or any duplicate listener) bound to the same queue. The repo previously had two and they fought each other.
+- Calling `userRepository.delete(existing)` to "fix" an id mismatch — dependents will pin the row and Postgres will refuse. Use the reconciler.
+- Holding a Maven jar that doesn't match the sources (`common-shared/target/*.jar`). Always rebuild `common-shared` before debugging a "cannot find symbol" error in a downstream service.
+- Skipping `mvn install` on `common-shared` and using `mvn package` — downstream services resolve from your local `~/.m2`, not from `target/`.
+- Sending a UUID as a `String` in any event payload. The wire format is UUIDs everywhere.
 
 ---
 
-## 7. Frontend — Next.js
+## 7. Quick map for the most common asks
 
-**Directory:** `frontend/`
+| Ask                                | Start at                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| "Add a field to users"             | `team1/.../domain/User.java` → emit on `UserCreatedProducer` / `UserLifecycleProducer` → update every replica consumer + their `User.java`. |
+| "Change a user's role in a conference" | team2 — mutate `ConferenceUserRole` (`@Table("user_roles")`) and emit a conference-exchange event for replicas. Do not touch team1's `users` table. |
+| "Add a new event"                  | New class in `common-shared/.../messaging/` → bind queue in service's `RabbitMQConfig` → write producer/consumer. |
+| "Delete X end-to-end"              | Use existing pattern: replica `*DeleteRequestedProducer` → SoT consumer calls service `deleteX(...)` → SoT `*LifecycleProducer.publishXDeleted(...)` → replicas drop locally. |
+| "Why is login failing for seeded user?" | `team1/.../AuthService.login()` must use `BCryptPasswordEncoder.matches`, not `.equals`. The seed is bcrypt. |
+| "Frontend page is 404 / CORS"      | Make sure the request path starts with `/api/<service>/…` — see `gateway-frontend/next.config.mjs`. |
 
-### 7.1 Install dependencies
-
-```bash
-cd frontend
-npm install
-```
-
-### 7.2 Environment variables
-
-Create a file named `.env.local` inside `frontend/`:
-
-```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
-```
-
-This tells the frontend where to reach Spring Boot. If you change Spring Boot's port, update this value.
-
-### 7.3 Run
-
-```bash
-cd frontend
-npm run dev
-```
-
-The app starts on **http://localhost:3000**.
-
----
-
-## 8. Running Everything
-
-Start the three services in this order (each in its own terminal):
-
-**Terminal 1 — FastAPI**
-```bash
-cd workflow-fastapi
-source .venv/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8001 --reload
-```
-
-**Terminal 2 — Spring Boot**
-```bash
-cd backend-spring
-mvn spring-boot:run
-```
-
-**Terminal 3 — Next.js**
-```bash
-cd frontend
-npm run dev
-```
-
-**Service map:**
-
-| Service     | URL                       |
-|-------------|---------------------------|
-| Frontend    | http://localhost:3000     |
-| Spring Boot | http://localhost:8080     |
-| FastAPI     | http://localhost:8001     |
-| PostgreSQL  | localhost:5432/paperflow  |
-
----
-
-## 9. Loading Dummy Data
-
-After Spring Boot has started at least once (so Hibernate has created the tables), load the sample dataset:
-
-```bash
-psql -U paperflow -d paperflow -f dummydata.sql
-```
-
-This seeds the following data:
-
-| Table                    | Rows | Content                                    |
-|--------------------------|------|--------------------------------------------|
-| `users`                  | 5    | 1 Chair · 2 Reviewers · 2 Authors          |
-| `user_roles`             | 5    | One role per user                          |
-| `conferences`            | 2    | ICML 2026 · NeurIPS 2026                   |
-| `papers`                 | 4    | Various statuses (SUBMITTED → ACCEPTED)    |
-| `conference_invitations` | 4    | Both reviewers invited to both conferences |
-| `assignments`            | 4    | 3 reviewed · 1 still pending               |
-| `reviews`                | 3    | ACCEPT · ACCEPT · REVISE                   |
-
-**Login credentials for all seed accounts** (passwords stored plain-text — prototype only):
-
-| Email                | Password      | Role     |
-| -------------------- | ------------- | -------- |
-| `chair1@univ.edu`    | `password123` | CHAIR    |
-| `reviewer1@univ.edu` | `password123` | REVIEWER |
-| `reviewer2@univ.edu` | `password123` | REVIEWER |
-| `author1@univ.edu`   | `password123` | AUTHOR   |
-| `author2@univ.edu`   | `password123` | AUTHOR   |
-
-> The email prefix determines the role on registration: emails starting with `chair` → CHAIR, `reviewer` → REVIEWER, anything else → AUTHOR.
-
----
-
-## 10. API Reference
-
-All Spring Boot endpoints are prefixed with `/paperflow/v1`.
-
-### Auth
-
-| Method | Path                   | Description                    |
-|--------|------------------------|--------------------------------|
-| POST   | `/auth/register`       | Register a new user            |
-| POST   | `/auth/login`          | Log in, returns a mock JWT     |
-
-### Conferences
-
-| Method | Path            | Description                         |
-|--------|-----------------|-------------------------------------|
-| GET    | `/conferences`  | List all conferences (with filters) |
-| POST   | `/conferences`  | Create a new conference             |
-
-### Papers
-
-| Method | Path       | Description                                   |
-|--------|------------|-----------------------------------------------|
-| GET    | `/papers`  | List papers (filter by `userId` or `conferenceId`) |
-| POST   | `/papers`  | Submit a paper to a conference                |
-
-### Reviewer Assignment
-
-| Method | Path                                   | Description                              |
-|--------|----------------------------------------|------------------------------------------|
-| POST   | `/conferences/{id}/invite`             | Invite reviewers by email                |
-| POST   | `/conferences/{id}/assign`             | Auto-assign invited reviewers to papers  |
-| GET    | `/conferences/{id}/assignments`        | List all paper–reviewer assignments      |
-| POST   | `/assignments`                         | Manually assign a reviewer to a paper    |
-
-### Reviews
-
-| Method | Path                           | Description                                    |
-|--------|--------------------------------|------------------------------------------------|
-| GET    | `/reviews/pending`             | Pending assignments for a reviewer             |
-| POST   | `/reviews`                     | Submit a review (triggers FastAPI decision)    |
-| GET    | `/reviews/reviewer-dashboard`  | All papers assigned to a reviewer              |
-
-### FastAPI (internal — called by Spring Boot only)
-
-| Method | Path                               | Description                        |
-|--------|------------------------------------|------------------------------------|
-| POST   | `/internal/workflow/reviews/submit`| Suggest paper status from review   |
+That's the contract. Build inside it.
