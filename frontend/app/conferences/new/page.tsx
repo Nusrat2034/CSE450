@@ -28,6 +28,21 @@ export default function NewConferencePage() {
     e.preventDefault();
     setLoading(true);
     setMessage(null);
+
+    if (!form.startDate || !form.endDate || !form.submissionDeadline) {
+      setMessage("Please provide date and time for all fields.");
+      setLoading(false);
+      return;
+    }
+
+    const parseDate = (value: string) => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        throw new Error("Invalid date/time format. Please select both date and time.");
+      }
+      return date.toISOString();
+    };
+
     try {
       const chairId = localStorage.getItem("userId") ?? "";
       const res = await createConference({
@@ -35,16 +50,16 @@ export default function NewConferencePage() {
         title: form.title,
         acronym: form.acronym,
         researchArea: form.researchArea,
-        startDate: new Date(form.startDate).toISOString(),
-        endDate: new Date(form.endDate).toISOString(),
-        submissionDeadline: new Date(form.submissionDeadline).toISOString(),
+        startDate: parseDate(form.startDate),
+        endDate: parseDate(form.endDate),
+        submissionDeadline: parseDate(form.submissionDeadline),
         venue: form.venue,
         submissionType: form.submissionType
       });
       setMessage(`Created conference `);
       setTimeout(() => router.push("/conferences"), 1200);
     } catch (err: any) {
-      setMessage("Failed to create conference");
+      setMessage(err?.message ?? "Failed to create conference");
     } finally {
       setLoading(false);
     }
@@ -74,23 +89,29 @@ export default function NewConferencePage() {
           <Input
             label="Start date & time"
             type="datetime-local"
+            step="60"
             value={form.startDate}
             onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+            required
           />
           <Input
             label="End date & time"
             type="datetime-local"
+            step="60"
             value={form.endDate}
             onChange={(e) => setForm({ ...form, endDate: e.target.value })}
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+            required
           />
           <Input
             label="Paper submission deadline"
             type="datetime-local"
+            step="60"
             value={form.submissionDeadline}
             onChange={(e) => setForm({ ...form, submissionDeadline: e.target.value })}
             onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+            required
           />
           <Input
             label="Venue"

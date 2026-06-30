@@ -17,7 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+
+import org.springframework.dao.DataIntegrityViolationException;
 
 @RestController
 @RequestMapping("/paperflow/v1")
@@ -50,6 +53,15 @@ public class ConferenceController {
                 c.getStatus() != null ? c.getStatus() : "DRAFT"
             )
         );
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler({IllegalArgumentException.class, DataIntegrityViolationException.class})
+    public ResponseEntity<Map<String, String>> handleBadRequest(RuntimeException ex) {
+        String message = ex.getMessage();
+        if (ex instanceof DataIntegrityViolationException && ex.getCause() != null) {
+            message = ex.getCause().getMessage();
+        }
+        return ResponseEntity.badRequest().body(Map.of("message", message));
     }
 
     @GetMapping("/conferences")

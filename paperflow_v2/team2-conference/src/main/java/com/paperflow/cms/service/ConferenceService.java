@@ -65,7 +65,7 @@ public class ConferenceService {
             String submissionType) {
 
         User chair = userRepository.findById(chairId)
-            .orElseThrow(() -> new IllegalArgumentException("User not found: " + chairId));
+            .orElseThrow(() -> new IllegalArgumentException("Chair user not found. Please login again or use a valid registered account."));
         Conference c = new Conference();
         c.setChair(chair);
         c.setTitle(title);
@@ -75,7 +75,7 @@ public class ConferenceService {
         c.setEndDate(endDate);
         c.setSubmissionDeadline(submissionDeadline);
         c.setVenue(venue);
-        c.setStatus("DRAFT");
+        c.setStatus("OPEN");
 
         try {
             c.setSubmissionType(SubmissionType.valueOf(submissionType));
